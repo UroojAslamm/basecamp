@@ -1,0 +1,59 @@
+{
+  "user": { "id": "julian", "name": "Julian Vance", "tier": "Scholar — Tier I" },
+  "courses": [
+    {
+      "id": "cs301",
+      "code": "CS301",
+      "name": "Distributed Systems",
+      "weeks": [
+        { "id": "cs301-w04", "title": "Week 04: Consensus Protocols", "chapters": [{ "id": "cs301-w04-c02", "title": "Chapter 2: Raft Algorithm" }] }
+      ]
+    },
+    {
+      "id": "econ210",
+      "code": "ECON210",
+      "name": "Behavioral Macroeconomics",
+      "weeks": [
+        { "id": "econ210-w01", "title": "Week 01: Bounded Rationality", "chapters": [{ "id": "econ210-w01-c01", "title": "Chapter 1: Heuristics & Biases" }] }
+      ]
+    },
+    {
+      "id": "phil140",
+      "code": "PHIL140",
+      "name": "Epistemology & Logic",
+      "weeks": [
+        { "id": "phil140-w01", "title": "Week 01: Foundations of Knowledge", "chapters": [{ "id": "phil140-w01-c01", "title": "Chapter 1: Justification & Truth" }] }
+      ]
+    }
+  ],
+  "lectures": [
+    {
+      "id": "lec-cs301-01",
+      "courseId": "cs301",
+      "title": "Leader Election",
+      "date": "2024-10-07",
+      "chapterId": "cs301-w04-c02",
+      "transcript": "Raft leader election begins when followers timeout...",
+      "notes": "Leader election uses randomized timeouts (150-300ms) to avoid split votes. Candidate requests votes via RequestVote RPC, needs majority.",
+      "questions": []
+    },
+    {
+      "id": "lec-cs301-02",
+      "courseId": "cs301",
+      "title": "Log Replication & Safety",
+      "date": "2024-10-09",
+      "chapterId": "cs301-w04-c02",
+      "transcript": "Log replication ensures safety. Leader replicates entries...",
+      "notes": "Leader commits entry only when replicated on majority. State machine safety guaranteed via commit constraints (Ongaro §5.4.2).",
+      "questions": [
+        { "id": "q1", "question": "Under Raft, what condition must be satisfied before a leader can safely commit a log entry?", "options": ["Copied to one backup", "Replicated on majority", "All followers ack", "Highest log index"], "answer": "B" },
+        { "id": "q2", "question": "How does Raft resolve split votes?", "options": ["Fallback to Paxos", "Randomized timeouts", "Lowest IP wins", "Term reset"], "answer": "B" }
+      ]
+    }
+  ],
+  "chatSessions": [],
+  "calendarEvents": [
+    { "id": "evt-01", "title": "CS301 Midterm Review", "date": "2024-10-15", "type": "exam", "sourceLectureId": "lec-cs301-02" }
+  ],
+  "financeTx": []
+}
