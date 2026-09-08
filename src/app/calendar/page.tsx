@@ -1,0 +1,408 @@
+import { Sidebar } from "@/components/basecamp/Sidebar";
+import { Header } from "@/components/basecamp/Header";
+
+const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
+<!-- Header Row -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pb-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-kicker text-label-kicker uppercase text-foreground-muted">Academic Schedule</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary/40"></span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">Semester I • Wk 8</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-secondary tracking-tight">Calendar</h1>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Proactive Suggestions Toggle -->
+<div class="flex items-center gap-space-xs bg-surface-container-lowest px-space-sm py-1.5 rounded-md shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-tertiary">auto_awesome</span>
+<span class="font-label-md text-label-md text-secondary">Proactive Suggestions</span>
+<button aria-pressed="true" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary transition-colors duration-200 ease-in-out focus:outline-none" id="toggle-proactive" type="button">
+<span class="pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-surface-container-lowest shadow-sm ring-0 transition duration-200 ease-in-out translate-x-4.5 translate-y-[3px]" id="toggle-proactive-knob"></span>
+</button>
+</div>
+<!-- Google Calendar Sync Button -->
+<button class="flex items-center gap-space-xs px-space-sm py-2 rounded-md bg-surface-container-lowest hover:bg-surface-variant text-secondary font-label-lg text-label-lg transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-foreground-muted">sync</span>
+<span>Sync with Google Calendar</span>
+</button>
+<!-- Add Event Button -->
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-md bg-primary-container hover:bg-primary text-surface-container-high font-label-lg text-label-lg shadow-sm transition-all hover:shadow-md" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add Event</span>
+</button>
+</div>
+</div>
+<!-- Proactive AI Notice Banner -->
+<div class="relative overflow-hidden rounded-md bg-[#FDF5ED] shadow-sm transition-all duration-300" id="ai-notice-banner">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#E8846F]"></div>
+<div class="p-space-lg pl-space-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md flex-1">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+<span class="material-symbols-outlined text-[22px] text-tertiary" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div class="flex flex-col gap-1 max-w-3xl">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-kicker text-label-kicker uppercase text-tertiary font-semibold">Autonomous Synthesis</span>
+<span class="text-foreground-muted text-tabular-counter">• Sleep telemetry synced</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+            You have an upcoming <strong class="font-semibold text-secondary">Econometrics Midterm Exam</strong> tomorrow at 09:00 AM. Based on your current sleep pattern, would you like me to set a wake-up alarm for 07:15 AM and block a 45-minute morning review session?
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 self-end md:self-center pt-2 md:pt-0">
+<button class="px-space-md py-2 rounded-md bg-primary-container hover:bg-primary text-surface-container-high font-label-lg text-label-lg shadow-sm transition-all flex items-center gap-1.5" id="banner-confirm-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">alarm</span>
+<span>Yes, set alarm</span>
+</button>
+<button class="px-space-sm py-2 rounded-md bg-transparent hover:bg-surface-variant text-foreground-muted hover:text-secondary font-label-lg text-label-lg transition-colors" id="banner-dismiss-btn" type="button">
+          Dismiss
+        </button>
+</div>
+</div>
+</div>
+<!-- Weekly Range Strip & Overview -->
+<div class="bg-surface-container-lowest rounded-md p-space-lg shadow-sm flex flex-col gap-space-md">
+<!-- Range Selector Header -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center bg-surface-container-high rounded-md p-0.5">
+<button class="w-7 h-7 flex items-center justify-center rounded text-secondary hover:text-primary hover:bg-surface-container-lowest transition-colors" title="Previous week" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-secondary hover:text-primary hover:bg-surface-container-lowest transition-colors" title="Next week" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-secondary">October 24 – October 30, 2025</h2>
+</div>
+<div class="flex items-center gap-space-xs text-foreground-muted font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span>4 Scheduled Events</span>
+<span class="mx-1">•</span>
+<span>7h Total Study Load</span>
+</div>
+</div>
+<!-- 7-Day Matrix Strip -->
+<div class="grid grid-cols-7 gap-space-xs text-center pt-space-xs">
+<div class="p-space-xs rounded flex flex-col items-center gap-1 hover:bg-surface-variant/40 transition-colors">
+<span class="font-label-kicker text-label-kicker text-foreground-muted uppercase">Fri</span>
+<span class="font-tabular-counter text-tabular-counter font-semibold text-secondary">24</span>
+<span class="w-1 h-1 rounded-full bg-transparent mt-1"></span>
+</div>
+<div class="p-space-xs rounded flex flex-col items-center gap-1 hover:bg-surface-variant/40 transition-colors">
+<span class="font-label-kicker text-label-kicker text-foreground-muted uppercase">Sat</span>
+<span class="font-tabular-counter text-tabular-counter font-semibold text-secondary">25</span>
+<span class="w-1 h-1 rounded-full bg-transparent mt-1"></span>
+</div>
+<div class="p-space-xs rounded flex flex-col items-center gap-1 hover:bg-surface-variant/40 transition-colors">
+<span class="font-label-kicker text-label-kicker text-foreground-muted uppercase">Sun</span>
+<span class="font-tabular-counter text-tabular-counter font-semibold text-secondary">26</span>
+<span class="w-1 h-1 rounded-full bg-transparent mt-1"></span>
+</div>
+<div class="p-space-xs rounded flex flex-col items-center gap-1 hover:bg-surface-variant/40 transition-colors">
+<span class="font-label-kicker text-label-kicker text-foreground-muted uppercase">Mon</span>
+<span class="font-tabular-counter text-tabular-counter font-semibold text-secondary">27</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary mt-0.5"></span>
+</div>
+<div class="p-space-xs rounded bg-surface-container-high/80 flex flex-col items-center gap-1">
+<span class="font-label-kicker text-label-kicker text-primary uppercase font-bold">Tue (Today)</span>
+<span class="font-tabular-counter text-tabular-counter font-bold text-primary">28</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-0.5"></span>
+</div>
+<div class="p-space-xs rounded bg-tertiary-fixed/30 flex flex-col items-center gap-1">
+<span class="font-label-kicker text-label-kicker text-tertiary uppercase font-bold">Wed</span>
+<span class="font-tabular-counter text-tabular-counter font-bold text-tertiary">29</span>
+<div class="flex gap-0.5 mt-0.5">
+<span class="w-1 h-1 rounded-full bg-tertiary"></span>
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+</div>
+</div>
+<div class="p-space-xs rounded flex flex-col items-center gap-1 hover:bg-surface-variant/40 transition-colors">
+<span class="font-label-kicker text-label-kicker text-foreground-muted uppercase">Thu</span>
+<span class="font-tabular-counter text-tabular-counter font-semibold text-secondary">30</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary mt-0.5"></span>
+</div>
+</div>
+</div>
+<!-- Upcoming Schedule Stream -->
+<div class="flex flex-col gap-space-md mt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-kicker text-label-kicker uppercase text-foreground-muted tracking-[0.25em]">Upcoming Priority Agenda</span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">Synchronized 3m ago</span>
+</div>
+<!-- Event 1: Econometrics Midterm Examination -->
+<div class="group relative bg-surface-container-lowest hover:bg-[#FFFDFC] rounded-md p-space-lg shadow-sm hover:shadow-md transition-all">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#8B4513] rounded-l"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pl-space-xs">
+<!-- Left Title & Meta -->
+<div class="flex items-start gap-space-md flex-1">
+<!-- Stylized Date Pill -->
+<div class="flex flex-col items-center justify-center w-14 h-16 rounded-md bg-surface-container-high shrink-0 text-center">
+<span class="font-label-kicker text-label-kicker uppercase text-tertiary font-bold">Wed</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold leading-none">29</span>
+<span class="font-tabular-counter text-[10px] text-foreground-muted">Oct</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-space-xs">
+<!-- Type badge: Exam (bold terracotta/accent styling) -->
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase bg-[#E8846F]/20 text-[#72291A]">
+                Exam
+              </span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">Course #EC-402</span>
+<span class="w-1 h-1 rounded-full bg-border"></span>
+<span class="font-tabular-counter text-tabular-counter text-primary font-medium">Worth 35% of Grade</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-secondary group-hover:text-primary transition-colors">
+              Econometrics Midterm Examination
+            </h3>
+<div class="flex flex-wrap items-center gap-space-md text-foreground-muted font-body-sm text-body-sm pt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">schedule</span>
+<span class="font-tabular-counter text-tabular-counter text-on-surface">Tomorrow, 09:00 AM – 11:30 AM</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">timelapse</span>
+<span class="font-tabular-counter text-tabular-counter">2h 30m</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">location_on</span>
+<span>Harkness Hall • Rm 204</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Agent Indicator & Actions -->
+<div class="flex items-center gap-space-md shrink-0 self-end lg:self-center">
+<!-- Circular robot icon in corner indicating agent-scheduled -->
+<div class="flex items-center gap-2 bg-surface-container-high px-space-sm py-1.5 rounded-full" title="Synthesized and scheduled via BaseCamp Neural">
+<div class="w-5 h-5 rounded-full bg-primary text-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">smart_toy</span>
+</div>
+<span class="font-tabular-counter text-[11px] text-secondary font-medium">Agent Scheduled</span>
+</div>
+<button class="w-8 h-8 rounded-md hover:bg-surface-variant flex items-center justify-center text-foreground-muted hover:text-secondary transition-colors" title="Event details" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Event 2: Distributed Systems Lecture: Raft -->
+<div class="group relative bg-surface-container-lowest hover:bg-[#FFFDFC] rounded-md p-space-lg shadow-sm hover:shadow-md transition-all">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary rounded-l"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pl-space-xs">
+<!-- Left Title & Meta -->
+<div class="flex items-start gap-space-md flex-1">
+<div class="flex flex-col items-center justify-center w-14 h-16 rounded-md bg-surface-container-high shrink-0 text-center">
+<span class="font-label-kicker text-label-kicker uppercase text-secondary font-bold">Wed</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold leading-none">29</span>
+<span class="font-tabular-counter text-[10px] text-foreground-muted">Oct</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-space-xs">
+<!-- Type badge: Class (neutral slate styling) -->
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase bg-secondary-container text-on-secondary-container">
+                Class
+              </span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">Course #CS-651</span>
+<span class="w-1 h-1 rounded-full bg-border"></span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">Consensus Protocol Module</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-secondary group-hover:text-primary transition-colors">
+              Distributed Systems Lecture: Raft
+            </h3>
+<div class="flex flex-wrap items-center gap-space-md text-foreground-muted font-body-sm text-body-sm pt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">schedule</span>
+<span class="font-tabular-counter text-tabular-counter text-on-surface">Tomorrow, 01:00 PM – 02:30 PM</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">timelapse</span>
+<span class="font-tabular-counter text-tabular-counter">1h 30m</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">location_on</span>
+<span>Turing Auditorium • Tier 3</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Standard Controls -->
+<div class="flex items-center gap-space-md shrink-0 self-end lg:self-center">
+<button class="w-8 h-8 rounded-md hover:bg-surface-variant flex items-center justify-center text-foreground-muted hover:text-secondary transition-colors" title="Event details" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Event 3: Office Hours with Prof. Hawthorne -->
+<div class="group relative bg-surface-container-lowest hover:bg-[#FFFDFC] rounded-md p-space-lg shadow-sm hover:shadow-md transition-all">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#8B4513] rounded-l"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pl-space-xs">
+<!-- Left Title & Meta -->
+<div class="flex items-start gap-space-md flex-1">
+<div class="flex flex-col items-center justify-center w-14 h-16 rounded-md bg-surface-container-high shrink-0 text-center">
+<span class="font-label-kicker text-label-kicker uppercase text-secondary font-bold">Thu</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold leading-none">30</span>
+<span class="font-tabular-counter text-[10px] text-foreground-muted">Oct</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-space-xs">
+<!-- Type badge: Personal (neutral pill) -->
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase bg-surface-variant text-on-surface-variant">
+                Personal
+              </span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">One-on-One</span>
+<span class="w-1 h-1 rounded-full bg-border"></span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">Thesis Consultation</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-secondary group-hover:text-primary transition-colors">
+              Office Hours with Prof. Hawthorne
+            </h3>
+<div class="flex flex-wrap items-center gap-space-md text-foreground-muted font-body-sm text-body-sm pt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">schedule</span>
+<span class="font-tabular-counter text-tabular-counter text-on-surface">Thursday, 03:00 PM – 04:00 PM</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">timelapse</span>
+<span class="font-tabular-counter text-tabular-counter">1h 00m</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">location_on</span>
+<span>Althaus Library • Study Suite 4B</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Circular agent icon indicating auto-booked -->
+<div class="flex items-center gap-space-md shrink-0 self-end lg:self-center">
+<div class="flex items-center gap-2 bg-surface-container-high px-space-sm py-1.5 rounded-full" title="Auto-booked based on calendar conflict detection">
+<div class="w-5 h-5 rounded-full bg-primary text-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">smart_toy</span>
+</div>
+<span class="font-tabular-counter text-[11px] text-secondary font-medium">Auto-Booked</span>
+</div>
+<button class="w-8 h-8 rounded-md hover:bg-surface-variant flex items-center justify-center text-foreground-muted hover:text-secondary transition-colors" title="Event details" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Event 4: Macroeconomics Study Group Review -->
+<div class="group relative bg-surface-container-lowest hover:bg-[#FFFDFC] rounded-md p-space-lg shadow-sm hover:shadow-md transition-all">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary rounded-l"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pl-space-xs">
+<!-- Left Title & Meta -->
+<div class="flex items-start gap-space-md flex-1">
+<div class="flex flex-col items-center justify-center w-14 h-16 rounded-md bg-surface-container-high shrink-0 text-center">
+<span class="font-label-kicker text-label-kicker uppercase text-secondary font-bold">Fri</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold leading-none">31</span>
+<span class="font-tabular-counter text-[10px] text-foreground-muted">Oct</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-space-xs">
+<!-- Type badge: Class -->
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase bg-secondary-container text-on-secondary-container">
+                Class
+              </span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">Cohort Alpha</span>
+<span class="w-1 h-1 rounded-full bg-border"></span>
+<span class="font-tabular-counter text-tabular-counter text-foreground-muted">5 Peers Attending</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-secondary group-hover:text-primary transition-colors">
+              Macroeconomics Study Group Review
+            </h3>
+<div class="flex flex-wrap items-center gap-space-md text-foreground-muted font-body-sm text-body-sm pt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">schedule</span>
+<span class="font-tabular-counter text-tabular-counter text-on-surface">Friday, 10:00 AM – 12:00 PM</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">timelapse</span>
+<span class="font-tabular-counter text-tabular-counter">2h 00m</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-foreground-muted">groups</span>
+<span>Common Room B • East Campus</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Controls -->
+<div class="flex items-center gap-space-md shrink-0 self-end lg:self-center">
+<button class="w-8 h-8 rounded-md hover:bg-surface-variant flex items-center justify-center text-foreground-muted hover:text-secondary transition-colors" title="Event details" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    // Proactive switch toggle
+    const toggleBtn = document.getElementById('toggle-proactive');
+    const toggleKnob = document.getElementById('toggle-proactive-knob');
+    let isActive = true;
+
+    if (toggleBtn && toggleKnob) {
+      toggleBtn.addEventListener('click', () => {
+        isActive = !isActive;
+        toggleBtn.setAttribute('aria-pressed', isActive);
+        if (isActive) {
+          toggleBtn.classList.remove('bg-surface-variant');
+          toggleBtn.classList.add('bg-primary');
+          toggleKnob.classList.remove('translate-x-0.5');
+          toggleKnob.classList.add('translate-x-4.5');
+        } else {
+          toggleBtn.classList.remove('bg-primary');
+          toggleBtn.classList.add('bg-surface-variant');
+          toggleKnob.classList.remove('translate-x-4.5');
+          toggleKnob.classList.add('translate-x-0.5');
+        }
+      });
+    }
+
+    // Dismiss notice banner
+    const banner = document.getElementById('ai-notice-banner');
+    const dismissBtn = document.getElementById('banner-dismiss-btn');
+    const confirmBtn = document.getElementById('banner-confirm-btn');
+
+    if (dismissBtn && banner) {
+      dismissBtn.addEventListener('click', () => {
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(-8px)';
+        setTimeout(() => {
+          banner.style.display = 'none';
+        }, 300);
+      });
+    }
+
+    if (confirmBtn && banner) {
+      confirmBtn.addEventListener('click', () => {
+        confirmBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span><span>Alarm Set for 07:15 AM</span>';
+        confirmBtn.classList.remove('bg-primary-container', 'hover:bg-primary');
+        confirmBtn.classList.add('bg-[#72291A]', 'text-surface-container-lowest');
+        setTimeout(() => {
+          banner.style.opacity = '0';
+          banner.style.transform = 'translateY(-8px)';
+          setTimeout(() => {
+            banner.style.display = 'none';
+          }, 300);
+        }, 1200);
+      });
+    }
+  })();
+</script>`;
+
+export default function Page(){return (<>
+  <Sidebar active="calendar" />
+  <div className="pl-[220px] flex flex-col min-h-screen">
+    <Header />
+    <main className="flex-1 w-full bg-background min-h-0 px-gutter py-space-xl">
+      <div className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: innerHtml}} />
+    </main>
+  </div>
+</>);}
