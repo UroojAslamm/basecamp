@@ -140,7 +140,7 @@ const innerHtml = `<div class="flex flex-col w-full">
 <div class="flex items-center gap-2 mb-0.5">
 <span class="font-tabular-counter text-tabular-counter text-foreground-muted">Julian Vance • 10:14 AM</span>
 </div>
-<div class="bg-primary-container text-surface-container-high px-space-lg py-space-md rounded-2xl rounded-tr-xs shadow-sm max-w-2xl">
+<div class="bg-primary-container text-surface-container-high px-space-lg py-space-md rounded-lg shadow-sm max-w-2xl">
 <p class="font-body-md text-body-md leading-relaxed">
               I just wrapped up reconciling our consulting retainers for September. We have an unexpected surplus of roughly $4,250 after setting aside business operational costs. Can you cross-reference this against our estimated quarterly state and federal obligations?
             </p>
@@ -171,7 +171,7 @@ const innerHtml = `<div class="flex flex-col w-full">
 <span class="font-tabular-counter text-tabular-counter text-foreground-muted">• 10:15 AM</span>
 <span class="px-2 py-0.2 rounded-full bg-surface-container text-[10px] font-tabular-counter text-secondary font-medium">Confidence 98.2%</span>
 </div>
-<div class="bg-surface-container-lowest rounded-2xl rounded-tl-xs p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm flex flex-col gap-space-md">
 <p class="font-body-md text-body-md text-on-surface leading-relaxed">
                 I have reviewed your September invoice reconciliations and cross-referenced your YTD gross revenue against IRS Schedule C projections.
               </p>
