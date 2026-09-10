@@ -21,10 +21,17 @@ const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
 </button>
 </div>
 <!-- Google Calendar Sync Button -->
-<button class="flex items-center gap-space-xs px-space-sm py-2 rounded-md bg-surface-container-lowest hover:bg-surface-variant text-secondary font-label-lg text-label-lg transition-colors shadow-sm" type="button">
+<button id="btn-google-sync" class="flex items-center gap-space-xs px-space-sm py-2 rounded-md bg-surface-container-lowest hover:bg-surface-variant text-secondary font-label-lg text-label-lg transition-colors shadow-sm" type="button">
 <span class="material-symbols-outlined text-[18px] text-foreground-muted">sync</span>
 <span>Sync with Google Calendar</span>
 </button>
+<!-- Coming Soon Modal -->
+<div id="google-sync-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-lg max-w-sm w-full mx-4 text-center flex flex-col gap-3">
+<p class="font-headline-sm text-secondary">Feature coming soon :D</p>
+<button id="google-sync-modal-close" class="px-4 py-2 rounded bg-primary-container text-white text-sm">Close</button>
+</div>
+</div>
 <!-- Add Event Button -->
 <button class="flex items-center gap-space-xs px-space-md py-2 rounded-md bg-primary-container hover:bg-primary text-surface-container-high font-label-lg text-label-lg shadow-sm transition-all hover:shadow-md" type="button">
 <span class="material-symbols-outlined text-[18px]">add</span>
@@ -392,6 +399,15 @@ const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
           }, 300);
         }, 1200);
       });
+    }
+    // Google Calendar Sync popup
+    const syncBtn = document.getElementById('btn-google-sync');
+    const syncModal = document.getElementById('google-sync-modal');
+    const syncClose = document.getElementById('google-sync-modal-close');
+    if (syncBtn && syncModal) {
+      syncBtn.addEventListener('click', () => { syncModal.classList.remove('hidden'); syncModal.classList.add('flex'); });
+      syncClose?.addEventListener('click', () => { syncModal.classList.add('hidden'); syncModal.classList.remove('flex'); });
+      syncModal.addEventListener('click', (e) => { if (e.target === syncModal) { syncModal.classList.add('hidden'); syncModal.classList.remove('flex'); } });
     }
   })();
 </script>`;
