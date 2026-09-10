@@ -1,6 +1,5 @@
 import { Sidebar } from "@/components/basecamp/Sidebar";
 import { Header } from "@/components/basecamp/Header";
-import CalendarClient from "./CalendarClient";
 const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
 <!-- Header Row -->
 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pb-space-sm">
@@ -402,8 +401,7 @@ export default function Page(){return (<>
   <div className="pl-[220px] flex flex-col min-h-screen">
     <Header />
     <main className="flex-1 w-full bg-background min-h-0 px-gutter py-space-xl">
-      <CalendarClient />
-      <div className="flex flex-col w-full mt-8" dangerouslySetInnerHTML={{__html: innerHtml}} />
+      <div className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: innerHtml}} />
     </main>
   </div>
 </>);}
