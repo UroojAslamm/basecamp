@@ -1,6 +1,6 @@
 import { Sidebar } from "@/components/basecamp/Sidebar";
 import { Header } from "@/components/basecamp/Header";
-
+import FinanceClient from "./FinanceClient";
 const innerHtml = `<div class="flex flex-col w-full gap-space-xl">
 <!-- Sub-Header / Breadcrumb Metadata Context -->
 <div class="flex flex-col md:flex-row md:items-end justify-between pb-space-sm gap-space-sm">
@@ -512,7 +512,8 @@ export default function Page(){return (<>
   <div className="pl-[220px] flex flex-col min-h-screen">
     <Header />
     <main className="flex-1 w-full bg-background min-h-0 px-gutter py-space-xl">
-      <div className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: innerHtml}} />
+      <FinanceClient />
+      <div className="flex flex-col w-full mt-8" dangerouslySetInnerHTML={{__html: innerHtml}} />
     </main>
   </div>
 </>);}

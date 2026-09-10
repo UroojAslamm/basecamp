@@ -1,8 +1,8 @@
 "use client";
 
 const KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-const MODEL_FLASH = "gemini-1.5-flash";
-const MODEL_PRO = "gemini-1.5-pro";
+const MODEL_FLASH = "gemini-2.5-flash";
+const MODEL_PRO = "gemini-2.5-pro";
 
 type Role = "user" | "model";
 export type ChatMsg = { role: Role; text: string };

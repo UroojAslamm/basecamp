@@ -1,7 +1,7 @@
 import { Sidebar } from "@/components/basecamp/Sidebar";
 import { Header } from "@/components/basecamp/Header";
-
-const innerHtml = `<div class="flex flex-col w-full">
+import AgentClient from "./AgentClient";
+const innerHtml_unused = `<div class="flex flex-col w-full">
 <!-- Dynamic Sub-Navigation Bar & Agent Dispatch Header -->
 <div class="flex items-center justify-between pb-space-lg mb-space-md">
 <div class="flex items-center gap-space-md">
@@ -299,7 +299,7 @@ export default function Page(){return (<>
   <div className="pl-[220px] flex flex-col min-h-screen">
     <Header />
     <main className="flex-1 w-full bg-background min-h-0 px-gutter py-space-xl">
-      <div className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: innerHtml}} />
+      <AgentClient />
     </main>
   </div>
 </>);}
