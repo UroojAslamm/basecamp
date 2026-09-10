@@ -1,7 +1,8 @@
 import { Sidebar } from "@/components/basecamp/Sidebar";
 import { Header } from "@/components/basecamp/Header";
+import StudyClient from "./StudyClient";
 
-const studyInnerHtml = `<div class="flex flex-col w-full">
+const studyInnerHtml_unused = `<div class="flex flex-col w-full">
 <div class="grid grid-cols-10 gap-0 -mx-gutter -my-space-xl min-h-[calc(100vh-4rem)]">
 <!-- Left Panel: Course File-Tree (30% -> col-span-3) -->
 <aside class="col-span-3 bg-surface-container-high/60 border-r border-border p-5 flex flex-col justify-between">
@@ -287,7 +288,7 @@ export default function StudyPage(){return (<>
   <div className="pl-[220px] flex flex-col min-h-screen">
     <Header />
     <main className="flex-1 w-full bg-background min-h-0 px-gutter py-space-xl">
-      <div className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: studyInnerHtml}} />
+      <StudyClient />
     </main>
   </div>
 </>);}
