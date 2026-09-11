@@ -8,7 +8,7 @@ export function Header() {
         </div>
       </div>
       <div className="flex items-center gap-space-md">
-        <button className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button">
+        <button data-bell style={{position:"relative"}} className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button" title="Alarms">
           <span className="material-symbols-outlined text-[18px]">notifications</span>
         </button>
         <button className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button">

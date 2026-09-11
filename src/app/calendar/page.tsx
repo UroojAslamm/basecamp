@@ -33,10 +33,23 @@ const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
 </div>
 </div>
 <!-- Add Event Button -->
-<button class="flex items-center gap-space-xs px-space-md py-2 rounded-md bg-primary-container hover:bg-primary text-surface-container-high font-label-lg text-label-lg shadow-sm transition-all hover:shadow-md" type="button">
+<button id="btn-add-event" class="flex items-center gap-space-xs px-space-md py-2 rounded-md bg-primary-container hover:bg-primary text-surface-container-high font-label-lg text-label-lg shadow-sm transition-all hover:shadow-md" type="button">
 <span class="material-symbols-outlined text-[18px]">add</span>
 <span>Add Event</span>
 </button>
+<!-- Add Event Modal -->
+<div id="add-event-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-lg max-w-sm w-full mx-4 flex flex-col gap-4">
+<p class="font-headline-sm text-secondary">Add Event</p>
+<input id="add-event-title" placeholder="Event name" class="border border-border rounded px-3 py-2 text-sm w-full" />
+<input id="add-event-date" type="date" class="border border-border rounded px-3 py-2 text-sm w-full" />
+<p id="add-event-error" class="text-xs text-red-500 hidden"></p>
+<div class="flex gap-2 justify-end">
+<button id="add-event-cancel" class="px-4 py-2 rounded bg-surface-variant text-secondary text-sm">Cancel</button>
+<button id="add-event-save" class="px-4 py-2 rounded bg-primary-container text-white text-sm">Save</button>
+</div>
+</div>
+</div>
 </div>
 </div>
 <!-- Proactive AI Notice Banner -->
@@ -388,18 +401,77 @@ const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
 
     if (confirmBtn && banner) {
       confirmBtn.addEventListener('click', () => {
+        // --- in-app alarm feature ---
+        const alarms = JSON.parse(localStorage.getItem('basecamp:alarms') || '[]');
+        // default alarm from banner: tomorrow 07:15 AM
+        const now = new Date();
+        const alarmDate = new Date(now); alarmDate.setDate(now.getDate()+1); alarmDate.setHours(7,15,0,0);
+        const alarm = { id:'alarm-'+Date.now(), title:'Wake-up: Econometrics Midterm Exam', time:'07:15 AM', date: alarmDate.toISOString().slice(0,10), active:true, createdAt: new Date().toISOString(), timestamp: alarmDate.getTime() };
+        if(!alarms.find(a=>a.title===alarm.title && a.date===alarm.date)) { alarms.push(alarm); localStorage.setItem('basecamp:alarms', JSON.stringify(alarms)); window.dispatchEvent(new CustomEvent('basecamp:alarms-updated')); }
+        if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+        // play preview beep via Web Audio
+        try { const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); o.frequency.value=880; o.connect(ctx.destination); o.start(); setTimeout(()=>o.stop(),250); } catch{}
         confirmBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span><span>Alarm Set for 07:15 AM</span>';
         confirmBtn.classList.remove('bg-primary-container', 'hover:bg-primary');
         confirmBtn.classList.add('bg-[#72291A]', 'text-surface-container-lowest');
+        // show toast
+        const toast=document.createElement('div'); toast.textContent='⏰ Alarm set for '+alarm.date+' at 07:15 AM — will ring in-app'; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.2)'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),4000);
         setTimeout(() => {
           banner.style.opacity = '0';
           banner.style.transform = 'translateY(-8px)';
-          setTimeout(() => {
-            banner.style.display = 'none';
-          }, 300);
+          setTimeout(() => { banner.style.display = 'none'; }, 300);
         }, 1200);
       });
     }
+    // --- alarm scheduler: check every 30s, ring when due ---
+    function checkAlarms(){
+      const alarms=JSON.parse(localStorage.getItem('basecamp:alarms')||'[]');
+      const now=Date.now();
+      alarms.forEach(a=>{
+        if(!a.active || a._rung) return;
+        if(now >= (a.timestamp || new Date(a.date+'T'+'07:15').getTime())){
+          a._rung=true;
+          localStorage.setItem('basecamp:alarms', JSON.stringify(alarms));
+          if('Notification' in window && Notification.permission==='granted') new Notification('⏰ '+a.title, {body:'Alarm for '+a.time+' — review session starting!'});
+          // modal
+          const m=document.createElement('div'); m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:10000';
+          m.innerHTML='<div style="background:#fff;border-radius:16px;padding:24px;max-width:380px;width:90%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)"><p style="font-size:32px">⏰</p><p style="font-weight:700;font-size:16px;margin:8px 0">'+a.title+'</p><p style="color:#666;font-size:13px">Scheduled for '+a.date+' at '+a.time+'</p><button id="alarm-dismiss" style="margin-top:16px;background:#72291A;color:#fff;padding:8px 20px;border-radius:8px;width:100%">Dismiss</button><button id="alarm-snooze" style="margin-top:8px;background:#eee;padding:8px 20px;border-radius:8px;width:100%">Snooze 5 min</button></div>';
+          try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const play=()=>{const o=ctx.createOscillator(); o.frequency.value=880; o.connect(ctx.destination); o.start(); setTimeout(()=>o.stop(),600);}; play(); const int=setInterval(play,1200); m.querySelector('#alarm-dismiss').addEventListener('click',()=>{clearInterval(int); m.remove();}); m.querySelector('#alarm-snooze').addEventListener('click',()=>{clearInterval(int); m.remove(); const snoozed={...a, id:'alarm-'+Date.now(), timestamp: Date.now()+5*60000, _rung:false}; const all=JSON.parse(localStorage.getItem('basecamp:alarms')||'[]'); all.push(snoozed); localStorage.setItem('basecamp:alarms', JSON.stringify(all));}); }catch{} document.body.appendChild(m);
+        }
+      });
+    }
+    setInterval(checkAlarms, 30000); checkAlarms();
+    // badge on bell
+    const bell=document.querySelector('[data-bell]');
+    function updateBadge(){ const c=JSON.parse(localStorage.getItem('basecamp:alarms')||'[]').filter(a=>a.active).length; if(bell){ let b=bell.querySelector('.alarm-badge'); if(c>0){ if(!b){b=document.createElement('span'); b.className='alarm-badge'; b.style.cssText='position:absolute;top:-4px;right:-4px;background:#E8846F;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px'; bell.appendChild(b);} b.textContent=c; } else if(b) b.remove(); } }
+    updateBadge(); window.addEventListener('basecamp:alarms-updated', updateBadge); window.addEventListener('storage', updateBadge);
+    // remove inline style assignment that caused hydration mismatch - now set in Header.tsx
+    // Add Event popup
+    const addBtn=document.getElementById('btn-add-event');
+    const addModal=document.getElementById('add-event-modal');
+    const addTitle=document.getElementById('add-event-title');
+    const addDate=document.getElementById('add-event-date');
+    const addErr=document.getElementById('add-event-error');
+    const addCancel=document.getElementById('add-event-cancel');
+    const addSave=document.getElementById('add-event-save');
+    function openAdd(){ addErr.classList.add('hidden'); addTitle.value=''; addDate.value=new Date().toISOString().slice(0,10); addModal.classList.remove('hidden'); addModal.classList.add('flex'); addTitle.focus(); }
+    function closeAdd(){ addModal.classList.add('hidden'); addModal.classList.remove('flex'); }
+    addBtn?.addEventListener('click', openAdd);
+    addCancel?.addEventListener('click', closeAdd);
+    addModal?.addEventListener('click', (e)=>{ if(e.target===addModal) closeAdd(); });
+    addSave?.addEventListener('click', ()=>{
+      const title=addTitle.value.trim();
+      const date=addDate.value;
+      if(!title){ addErr.textContent='Event name required'; addErr.classList.remove('hidden'); return; }
+      if(!date){ addErr.textContent='Date required'; addErr.classList.remove('hidden'); return; }
+      const db=JSON.parse(localStorage.getItem('basecamp:db')||'null');
+      const ev={id:'evt-'+Date.now(), title, date, type:'event'};
+      if(db){ db.calendarEvents=db.calendarEvents||[]; db.calendarEvents.push(ev); localStorage.setItem('basecamp:db', JSON.stringify(db)); }
+      else { const alarms=JSON.parse(localStorage.getItem('basecamp:events')||'[]'); alarms.push(ev); localStorage.setItem('basecamp:events', JSON.stringify(alarms)); }
+      closeAdd();
+      const toast=document.createElement('div'); toast.textContent='✓ Event "'+title+'" added for '+date; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999;font-size:13px'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),3000);
+      setTimeout(()=>location.reload(),600);
+    });
     // Google Calendar Sync popup
     const syncBtn = document.getElementById('btn-google-sync');
     const syncModal = document.getElementById('google-sync-modal');
