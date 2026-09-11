@@ -11,10 +11,23 @@ export default function StudyClient() {
   const [tab, setTab] = useState<"transcript"|"notes"|"questions">("questions");
   const [qa, setQa] = useState("");
   const [qaAns, setQaAns] = useState("");
+  const [genModal,setGenModal]=useState(false);
   useEffect(()=>{
-    const d=getDB(); setDb(d); setSel(d.lectures[0]?.id ?? ""); setMounted(true);
+    let d=getDB();
+    // cleanup placeholder lectures like "Lecture 9/10/2026" (keep Recorded Lectures)
+    const cleaned = d.lectures.filter((l:any)=> /^Lecture 9\/\d+\/2026/.test(l.title) ? false : true);
+    if(cleaned.length !== d.lectures.length){ d={...d, lectures: cleaned}; localStorage.setItem("basecamp:db", JSON.stringify(d)); }
+    setDb(d); setSel(cleaned[0]?.id ?? d.lectures[0]?.id ?? ""); setMounted(true);
     const h=()=>setDb(getDB()); window.addEventListener("storage",h); return()=>window.removeEventListener("storage",h);
   },[]);
+  const renameLecture=(id:string)=>{
+    const lec=db.lectures.find((l:any)=>l.id===id); const n=prompt("Rename lecture:", lec?.title ?? ""); if(n===null) return; if(!n.trim()){ alert("Name required"); return; }
+    const nd={...db, lectures: db.lectures.map((l:any)=> l.id===id ? {...l, title:n.trim()} : l)}; localStorage.setItem("basecamp:db", JSON.stringify(nd)); setDb(nd);
+  };
+  const deleteLecture=(id:string)=>{
+    if(!confirm("Delete this lecture?")) return;
+    const nd={...db, lectures: db.lectures.filter((l:any)=>l.id!==id)}; localStorage.setItem("basecamp:db", JSON.stringify(nd)); setDb(nd); if(sel===id) setSel(nd.lectures[0]?.id ?? "");
+  };
   if(!mounted) return <div className="text-sm text-foreground-muted p-6">Loading study…</div>;
 
   const lec = db.lectures.find((l:any)=>l.id===sel);
@@ -25,9 +38,13 @@ export default function StudyClient() {
     setQaAns(ans);
   };
   const genMore = async()=>{
-    if(!lec) return;
+    if(!lec) { setGenModal(true); return; }
+    const hasContent = (lec.notes && lec.notes.trim().length>20) || (lec.transcript && lec.transcript.trim().length>20);
+    if(!hasContent){ setGenModal(true); return; }
+    // has content -> actually generate
     const q = await generate(`From notes: ${lec.notes}\nGenerate 1 MCQ JSON with {question, options:[4], answer} about Raft.`);
-    alert(q);
+    setQaAns(`Generated: ${q}`);
+    setTab("questions");
   };
 
   return (
@@ -39,7 +56,11 @@ export default function StudyClient() {
             <div key={c.id} className="rounded-lg bg-surface-container-lowest/70 border p-2">
               <div className="font-semibold text-sm">{c.code}: {c.name}</div>
               {getLectures(c.id).map((l:any)=>(
-                <button key={l.id} onClick={()=>setSel(l.id)} className={`w-full text-left p-2 rounded mt-1 ${sel===l.id?"bg-surface-container border-l-2 border-primary":"hover:bg-surface-variant/60"}`}>{l.title}</button>
+                <div key={l.id} className={`flex items-center gap-1 mt-1 rounded ${sel===l.id?"bg-surface-container border-l-2 border-primary":""}`}>
+                  <button onClick={()=>setSel(l.id)} className="flex-1 text-left p-2 hover:bg-surface-variant/60 rounded-l">{l.title}</button>
+                  <button onClick={()=>renameLecture(l.id)} className="px-1 py-1 text-xs text-foreground-muted hover:text-primary" title="Rename"><span className="material-symbols-outlined text-[16px]">edit</span></button>
+                  <button onClick={()=>deleteLecture(l.id)} className="px-1 py-1 text-xs text-red-400 hover:text-red-600" title="Delete"><span className="material-symbols-outlined text-[16px]">delete</span></button>
+                </div>
               ))}
               {getLectures(c.id).length===0 && <div className="text-xs text-foreground-muted p-2">No lectures yet — <Link href="/record" className="text-primary underline">Record one</Link></div>}
             </div>
@@ -56,7 +77,16 @@ export default function StudyClient() {
           {tab==="notes" && <div className="bg-surface-container-lowest border rounded p-4 text-sm whitespace-pre-wrap">{lec.notes}</div>}
           {tab==="questions" && <div className="flex flex-col gap-4">
             {(lec.questions as any[]).map((q:any,i)=><div key={i} className="border rounded p-4 bg-surface-container-lowest"><div className="font-medium">{q.question}</div><div className="text-xs text-foreground-muted mt-1">Answer: {q.answer}</div></div>)}
-            <button onClick={genMore} className="py-3 px-6 rounded-lg border-dashed border flex justify-center gap-2">Generate More Practice Questions</button>
+            <button onClick={genMore} className="py-3 px-6 rounded-lg bg-primary-container text-white shadow-sm hover:brightness-110 flex items-center justify-center gap-2 font-medium"><span className="material-symbols-outlined text-[18px]">auto_awesome</span> Generate More Practice Questions</button>
+            {genModal && (()=>{ const hasContent = lec && ((lec.notes && lec.notes.trim().length>20) || (lec.transcript && lec.transcript.trim().length>20)); return (
+              <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={()=>setGenModal(false)}>
+                <div className="bg-white rounded-xl p-6 shadow-lg max-w-sm w-full mx-4 text-center flex flex-col gap-3" onClick={e=>e.stopPropagation()}>
+                  <p className="font-headline-sm text-secondary">{hasContent ? "Feature coming soon :D" : "Buddy record a lecture first 😛"}</p>
+                  <p className="text-sm text-foreground-muted">{hasContent ? "AI-generated practice questions will be available soon." : "Buddy record a lecture first, and then ask me a question so i can help you out 😛"}</p>
+                  <button onClick={()=>setGenModal(false)} className="px-4 py-2 rounded bg-primary-container text-white text-sm">Close</button>
+                </div>
+              </div>
+            )})()}
             <div className="border rounded p-4 bg-surface-container-low flex flex-col gap-2">
               <div className="font-label-md">Ask about this lecture</div>
               <div className="flex gap-2"><input value={qa} onChange={e=>setQa(e.target.value)} placeholder="e.g. How does Raft commit?" className="flex-1 border rounded px-3 py-2"/><button onClick={ask} className="px-4 py-2 bg-primary-container rounded">Ask</button></div>

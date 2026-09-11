@@ -19,17 +19,21 @@ export default function RecordClient() {
     setBusy(true); addLog(`Uploading ${f.name}…`);
     try {
       const t = await transcribeAudio(f, (s) => addLog(s));
-      setTranscript(t); addLog("Transcript ready → agent deciding…");
-      const saved: any = await executeTool("saveLecture", { courseId, title: f.name.replace(/\.[^/.]+$/, ""), transcript: t, date: new Date().toISOString().slice(0,10) });
-      addLog(`Saved lecture ${saved.id} to ${courseId}`);
-      // naive calendar detection
-      if (/exam|test|midterm|deadline/i.test(t)) {
-        await executeTool("createCalendarEvent", { title: `Review: ${saved.title}`, date: new Date(Date.now()+7*864e5).toISOString().slice(0,10), type: "exam" });
-        addLog("Calendar event created from transcript");
-      }
+      setTranscript(t); setPendingTranscript(t); addLog("Transcript ready — click Proceed & Save");
     } catch (e: any) { addLog(`Error: ${e.message}`); } finally { setBusy(false); }
   };
 
+  const [pendingTranscript, setPendingTranscript]=useState<string | null>(null);
+  const savePending = async()=>{
+    if(!pendingTranscript) return;
+    setBusy(true);
+    try{
+      const saved:any = await executeTool("saveLecture",{courseId, title:`Recorded Lecture ${new Date().toISOString().slice(0,10)}`, transcript:pendingTranscript, date:new Date().toISOString().slice(0,10)});
+      addLog(`Saved ${saved.id} — view in Study`);
+      setPendingTranscript(null);
+      window.dispatchEvent(new Event("storage"));
+    }catch(e:any){ addLog(e.message);} finally{ setBusy(false);}
+  };
   const toggleRec = async () => {
     if (recording) { recRef.current?.stop(); setRecording(false); addLog("Recording stopped"); return; }
     const h = createMediaRecorder(async (blob) => {
@@ -38,8 +42,8 @@ export default function RecordClient() {
       try {
         const t = await transcribeAudio(blob, (s)=>addLog(s));
         setTranscript(t);
-        const saved:any = await executeTool("saveLecture",{courseId, title:`Lecture ${new Date().toLocaleDateString()}`, transcript:t, date:new Date().toISOString().slice(0,10)});
-        addLog(`Saved ${saved.id}`);
+        setPendingTranscript(t);
+        addLog("Transcript ready — click Proceed & Save to save");
       } catch(e:any){addLog(e.message);} finally{setBusy(false);}
     });
     await h.start(); recRef.current = h; setRecording(true); addLog("Recording…");
@@ -55,7 +59,10 @@ export default function RecordClient() {
         <button onClick={toggleRec} disabled={busy} className={`px-4 py-2 rounded font-label-md ${recording?"bg-tertiary text-white":"bg-primary-container text-surface-container-high"}`}>{recording?"Stop":"● Record"}</button>
         <label className="px-4 py-2 rounded bg-surface-container-lowest border border-border cursor-pointer">Upload<input type="file" accept="audio/*" hidden onChange={e=>e.target.files?.[0]&&handleFile(e.target.files[0])}/></label>
       </div>
-      {transcript && <div className="bg-surface-container-lowest border border-border rounded p-4"><p className="font-label-kicker uppercase text-foreground-muted mb-2">Transcript</p><p className="font-body-md whitespace-pre-wrap">{transcript}</p></div>}
+      {transcript && <div className="bg-surface-container-lowest border border-border rounded p-4"><p className="font-label-kicker uppercase text-foreground-muted mb-2">Transcript</p><p className="font-body-md whitespace-pre-wrap">{transcript}</p>
+        {pendingTranscript && <div className="flex gap-2 mt-3"><button onClick={savePending} disabled={busy} className="px-4 py-2 bg-primary-container text-white rounded text-sm">Proceed & Save</button><button onClick={()=>{setPendingTranscript(null); addLog("Discarded");}} className="px-4 py-2 border rounded text-sm">Discard</button><a href="/study" className="px-4 py-2 border rounded text-sm bg-surface-container-low">Go to Study</a></div>}
+        {!pendingTranscript && transcript && <div className="mt-2 text-sm text-foreground-muted">Saved — <a href="/study" className="text-primary underline">view in Study</a></div>}
+      </div>}
       <div className="bg-surface-container-low rounded p-4 font-tabular-counter text-body-sm">
         <p className="font-label-kicker uppercase mb-2">Agent action log</p>
         {log.length? log.map((l,i)=><div key={i}>{l}</div>): <span className="text-foreground-muted">No actions yet</span>}
