@@ -504,6 +504,17 @@ const innerHtml = `<div class="flex flex-col w-full gap-space-xl">
         chatBtn.className = 'px-3 py-1 font-label-md text-label-md text-foreground-muted hover:text-secondary rounded transition-colors flex items-center gap-1';
       });
     }
+    // Transaction Type Expense/Income toggle
+    const radios = document.querySelectorAll('input[name="tx_type"]');
+    radios.forEach(r=>{
+      r.addEventListener('change', ()=>{
+        radios.forEach(x=>{
+          const lbl=x.closest('label');
+          if(x.checked){ lbl.className='flex items-center justify-center gap-1.5 py-1.5 px-3 rounded cursor-pointer transition-all bg-surface-container-lowest text-secondary font-label-md text-label-md shadow-sm'; }
+          else { lbl.className='flex items-center justify-center gap-1.5 py-1.5 px-3 rounded cursor-pointer transition-all text-foreground-muted hover:text-secondary font-label-md text-label-md'; }
+        });
+      });
+    });
   })();
 </script>`;
 
@@ -512,8 +523,7 @@ export default function Page(){return (<>
   <div className="pl-[220px] flex flex-col min-h-screen">
     <Header />
     <main className="flex-1 w-full bg-background min-h-0 px-gutter py-space-xl">
-      <FinanceClient />
-      <div className="flex flex-col w-full mt-8" dangerouslySetInnerHTML={{__html: innerHtml}} />
+      <div className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: innerHtml}} />
     </main>
   </div>
 </>);}
