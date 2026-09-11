@@ -2,8 +2,6 @@
 import { useState } from "react";
 import { chat, fakeStream } from "@/lib/gemini";
 import { toolDeclarations, executeTool } from "@/lib/tools";
-import { getDB } from "@/lib/db";
-
 type Msg = { role:"user"|"model"; text:string };
 export default function AgentClient(){
   const [msgs,setMsgs]=useState<Msg[]>([{role:"model",text:"Hi Julian — ask about calendar, notes, or finance. I can call tools."}]);
@@ -18,23 +16,36 @@ export default function AgentClient(){
       if(functionCalls.length){
         const results=[] as string[];
         for(const fc of functionCalls){ const r=await executeTool(fc.name,fc.args); results.push(`${fc.name}: ${JSON.stringify(r).slice(0,300)}`); }
-        // second turn grounding
         const follow=await chat([...msgs,user,{role:"model",text:`Tool outputs:\n${results.join("\n")}` } as any].map(m=>({role:m.role as any,text:m.text})),{});
         final = follow.text || final;
       }
-      // fake stream
       let streamed=""; setMsgs(m=>[...m,{role:"model",text:""}]);
       fakeStream(final, (c)=> setMsgs(m=>{ const copy=[...m]; copy[copy.length-1]={role:"model",text:c}; return copy; }));
-      // wait
       await new Promise(r=>setTimeout(r, final.length*14+50));
     }catch(e:any){ setMsgs(m=>[...m,{role:"model",text:`Error: ${e.message}`}]) } finally{ setBusy(false)}
   };
-  return <div className="flex flex-col gap-4 max-w-3xl">
-    <div className="flex flex-col gap-3 max-h-[60vh] overflow-auto p-4 bg-surface-container-lowest border rounded">
-      {msgs.map((m,i)=><div key={i} className={m.role==="user"?"self-end bg-primary-container text-white px-4 py-2 rounded-lg max-w-[80%]":"bg-surface-container px-4 py-2 rounded-lg max-w-[80%]"}>{m.text}</div>)}
-      {busy && <span className="text-sm text-foreground-muted">Thinking…</span>}
+  return <div className="grid grid-cols-12 gap-gutter items-start">
+    <div className="col-span-3 hidden lg:flex flex-col gap-space-md">
+      <button className="w-full flex items-center justify-center gap-2 bg-primary-container text-white py-2.5 rounded shadow-sm"> <span className="material-symbols-outlined text-[18px]">add</span> New Inquiry</button>
+      <div className="bg-surface-container-lowest rounded-lg p-4 shadow-sm text-sm text-foreground-muted">Recent Dialogues<br/><span className="text-secondary">• Tax, Study, Calendar</span></div>
     </div>
-    <div className="flex gap-2"><input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} placeholder="Ask BaseCamp or delegate a task..." className="flex-1 border rounded px-3 py-2"/><button onClick={send} disabled={busy} className="px-4 py-2 bg-primary-container text-white rounded">Send</button></div>
-    <div className="text-xs text-foreground-muted">Try: “When is my test?” or “Search notes for Raft” — tool-aware via Gemini.</div>
+    <div className="col-span-12 lg:col-span-9 flex flex-col bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
+      <div className="px-6 py-4 bg-surface-container-low border-b border-border"><h2 className="font-headline-sm text-secondary">Autonomous Agent</h2><p className="text-xs text-foreground-muted">Active Session • Tool-aware via Gemini</p></div>
+      <div className="p-6 flex flex-col gap-4 overflow-auto max-h-[60vh]">
+        {msgs.map((m,i)=> m.role==="user" ? (
+          <div key={i} className="flex flex-col items-end ml-12"><div className="bg-primary-container text-white px-5 py-3 rounded-2xl rounded-tr-sm max-w-2xl text-sm">{m.text}</div></div>
+        ):(
+          <div key={i} className="flex gap-3 max-w-3xl"><div className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[16px]">smart_toy</span></div><div className="bg-surface-container-low rounded-2xl rounded-tl-sm p-4 text-sm whitespace-pre-wrap">{m.text}</div></div>
+        ))}
+        {busy && <span className="text-sm text-foreground-muted">Thinking…</span>}
+      </div>
+      <div className="p-4 bg-surface-container-low/70 border-t border-border flex flex-col gap-2">
+        <div className="bg-white rounded-lg p-2 flex flex-col gap-2">
+          <textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&& !e.shiftKey){e.preventDefault(); send();}}} placeholder="Ask BaseCamp or delegate a task..." rows={2} className="w-full resize-none outline-none text-sm px-2"></textarea>
+          <div className="flex justify-end"><button onClick={send} disabled={busy} className="bg-primary-container text-white px-4 py-1.5 rounded text-sm flex items-center gap-1">Send <span className="material-symbols-outlined text-[14px]">arrow_upward</span></button></div>
+        </div>
+        <span className="text-[11px] text-foreground-muted">Press Enter to send</span>
+      </div>
+    </div>
   </div>;
 }

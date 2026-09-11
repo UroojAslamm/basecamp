@@ -5,14 +5,19 @@ import { getDB, getLectures } from "@/lib/db";
 import { generate } from "@/lib/gemini";
 
 export default function StudyClient() {
-  const [db, setDb] = useState(() => getDB());
-  const [sel, setSel] = useState<string>(db.lectures[0]?.id ?? "");
+  const [db, setDb] = useState<any>(()=>({ courses:[], lectures:[] }));
+  const [sel, setSel] = useState<string>("");
+  const [mounted,setMounted]=useState(false);
   const [tab, setTab] = useState<"transcript"|"notes"|"questions">("questions");
   const [qa, setQa] = useState("");
   const [qaAns, setQaAns] = useState("");
-  useEffect(()=>{ const h=()=>setDb(getDB()); window.addEventListener("storage",h); return()=>window.removeEventListener("storage",h); },[]);
+  useEffect(()=>{
+    const d=getDB(); setDb(d); setSel(d.lectures[0]?.id ?? ""); setMounted(true);
+    const h=()=>setDb(getDB()); window.addEventListener("storage",h); return()=>window.removeEventListener("storage",h);
+  },[]);
+  if(!mounted) return <div className="text-sm text-foreground-muted p-6">Loading study…</div>;
 
-  const lec = db.lectures.find(l=>l.id===sel);
+  const lec = db.lectures.find((l:any)=>l.id===sel);
   const ask = async()=>{
     if(!qa) return;
     const ctx = lec?.notes ?? "";
@@ -30,10 +35,10 @@ export default function StudyClient() {
       <aside className="col-span-3 bg-surface-container-high/60 border-r border-border p-5 flex flex-col justify-between">
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between pb-4 border-b border-border/70"><span className="font-headline-sm">My Courses</span><Link href="/record" className="px-3 py-1.5 rounded-lg border bg-surface-container-lowest text-sm">+ Record</Link></div>
-          {db.courses.map(c=>(
+          {db.courses.map((c:any)=>(
             <div key={c.id} className="rounded-lg bg-surface-container-lowest/70 border p-2">
               <div className="font-semibold text-sm">{c.code}: {c.name}</div>
-              {getLectures(c.id).map(l=>(
+              {getLectures(c.id).map((l:any)=>(
                 <button key={l.id} onClick={()=>setSel(l.id)} className={`w-full text-left p-2 rounded mt-1 ${sel===l.id?"bg-surface-container border-l-2 border-primary":"hover:bg-surface-variant/60"}`}>{l.title}</button>
               ))}
               {getLectures(c.id).length===0 && <div className="text-xs text-foreground-muted p-2">No lectures yet — <Link href="/record" className="text-primary underline">Record one</Link></div>}
