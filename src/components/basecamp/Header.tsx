@@ -22,7 +22,7 @@ export function Header() {
       </div>
       <div className="flex items-center gap-space-md">
         <div className="relative">
-        <button data-bell onClick={()=>setNotifOpen(o=>!o)} style={{position:"relative"}} className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button" title="Notifications">
+        <button data-bell onClick={()=>{ setNotifOpen(o=>!o); setSettingsOpen(false); setProfileOpen(false); }} style={{position:"relative"}} className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button" title="Notifications">
           <span className="material-symbols-outlined text-[18px]">notifications</span>
           {alarms.filter(a=>a.active).length>0 && <span className="absolute -top-1 -right-1 bg-[#E8846F] text-white text-[10px] min-w-[16px] h-4 rounded-full flex items-center justify-center px-1">{alarms.filter(a=>a.active).length}</span>}
         </button>
@@ -44,7 +44,7 @@ export function Header() {
         )}
         </div>
         <div className="relative">
-        <button onClick={()=>setSettingsOpen(o=>!o)} className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button" title="Settings">
+        <button onClick={()=>{ setSettingsOpen(o=>!o); setNotifOpen(false); setProfileOpen(false); }} className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button" title="Settings">
           <span className="material-symbols-outlined text-[18px]">settings</span>
         </button>
         {settingsOpen && (
@@ -58,7 +58,7 @@ export function Header() {
         </div>
         <div className="h-5 w-[1px] bg-border"></div>
         <div className="relative">
-        <button onClick={()=>setProfileOpen(o=>!o)} className="flex items-center gap-space-sm hover:opacity-80">
+        <button onClick={()=>{ setProfileOpen(o=>!o); setNotifOpen(false); setSettingsOpen(false); }} className="flex items-center gap-space-sm hover:opacity-80">
           <div className="text-right hidden sm:flex flex-col">
             <span className="font-label-md text-label-md text-secondary leading-none">Julian Vance</span>
             <span className="font-tabular-counter text-tabular-counter text-foreground-muted">Scholar — Tier I</span>
