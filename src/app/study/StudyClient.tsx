@@ -34,7 +34,7 @@ export default function StudyClient() {
     <div className="grid grid-cols-10 gap-0 -mx-gutter -my-space-xl min-h-[calc(100vh-4rem)]">
       <aside className="col-span-3 bg-surface-container-high/60 border-r border-border p-5 flex flex-col justify-between">
         <div className="flex flex-col gap-6">
-          <div className="flex items-center justify-between pb-4 border-b border-border/70"><span className="font-headline-sm">My Courses</span><Link href="/record" className="px-3 py-1.5 rounded-lg border bg-surface-container-lowest text-sm">+ Record</Link></div>
+          <div className="flex items-center justify-between pb-4 border-b border-border/70"><span className="font-headline-md text-[22px]">My Courses</span><Link href="/record" className="px-3 py-1.5 rounded-lg border bg-surface-container-lowest text-sm">+ Record</Link></div>
           {db.courses.map((c:any)=>(
             <div key={c.id} className="rounded-lg bg-surface-container-lowest/70 border p-2">
               <div className="font-semibold text-sm">{c.code}: {c.name}</div>
@@ -48,9 +48,9 @@ export default function StudyClient() {
       </aside>
       <section className="col-span-7 p-6 flex flex-col gap-6 bg-background">
         {!lec ? <div className="text-foreground-muted">Select a lecture</div> : <>
-          <h1 className="font-headline-md">{lec.title}</h1>
+          <h1 className="font-headline-lg text-[26px]">{lec.title}</h1>
           <div className="flex gap-2">
-            {(["transcript","notes","questions"] as const).map(t=> <button key={t} onClick={()=>setTab(t)} className={`px-3.5 py-1.5 rounded-lg text-sm ${tab===t?"bg-primary-container":"bg-surface-variant/40"}`}>{t}</button>)}
+            {(["transcript","notes","questions"] as const).map(t=> <button key={t} onClick={()=>setTab(t)} className={`px-3.5 py-2 rounded-lg text-[15px] ${tab===t?"bg-primary-container text-white":"bg-surface-variant/40"}`}>{t}</button>)}
           </div>
           {tab==="transcript" && <pre className="whitespace-pre-wrap bg-surface-container-lowest border rounded p-4 text-sm">{lec.transcript}</pre>}
           {tab==="notes" && <div className="bg-surface-container-lowest border rounded p-4 text-sm whitespace-pre-wrap">{lec.notes}</div>}
