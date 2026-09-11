@@ -1,3 +1,4 @@
+"use client";
 import { Sidebar } from "@/components/basecamp/Sidebar";
 import { Header } from "@/components/basecamp/Header";
 const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
@@ -472,6 +473,52 @@ const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
       const toast=document.createElement('div'); toast.textContent='✓ Event "'+title+'" added for '+date; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999;font-size:13px'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),3000);
       setTimeout(()=>location.reload(),600);
     });
+    // Three-dots menu: Edit / Delete / Postpone
+    const cards=document.querySelectorAll('.group.relative');
+    cards.forEach((card, idx)=>{
+      const btn=card.querySelector('button[title="Event details"]');
+      if(!btn) return;
+      const titleEl=card.querySelector('h3'); const title=titleEl? titleEl.textContent.trim() : 'Event '+(idx+1);
+      btn.style.position='relative';
+      // create dropdown
+      const menu=document.createElement('div');
+      menu.className='event-menu hidden absolute right-0 top-10 bg-white border border-border rounded-md shadow-lg py-1 w-48 z-20';
+      menu.innerHTML='<button data-act="edit" class="w-full text-left px-3 py-1.5 text-sm hover:bg-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">edit</span>Edit</button><button data-act="delete" class="w-full text-left px-3 py-1.5 text-sm hover:bg-surface-variant text-red-600 flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">delete</span>Delete</button><div class="relative"><button data-act="postpone" class="w-full text-left px-3 py-1.5 text-sm hover:bg-surface-variant flex items-center justify-between gap-2"><span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">schedule</span>Postpone</span><span class="material-symbols-outlined text-[14px]">chevron_right</span></button><div class="postpone-sub hidden absolute right-full top-0 mr-1 bg-white border border-border rounded-md shadow-lg p-3 w-56"><p class="text-xs font-semibold text-secondary mb-2">Postpone to</p><input type="date" class="postpone-date w-full border border-border rounded px-2 py-1.5 text-sm mb-2"><div class="flex gap-2"><button class="postpone-cancel flex-1 py-1.5 text-xs bg-surface-variant rounded">Cancel</button><button class="postpone-confirm flex-1 py-1.5 text-xs bg-primary-container text-white rounded">Confirm</button></div></div></div>';
+      const wrap=document.createElement('div'); wrap.style.position='relative'; btn.parentNode.insertBefore(wrap, btn); wrap.appendChild(btn); wrap.appendChild(menu);
+      btn.addEventListener('click', (e)=>{ e.stopPropagation(); document.querySelectorAll('.event-menu').forEach(m=>{ if(m!==menu) m.classList.add('hidden'); }); menu.classList.toggle('hidden'); });
+      menu.querySelector('[data-act="edit"]').addEventListener('click', ()=>{
+        menu.classList.add('hidden');
+        const newTitle=prompt('Edit event name:', title);
+        if(newTitle===null) return;
+        if(!newTitle.trim()){ alert('Name cannot be empty'); return; }
+        titleEl.textContent=newTitle.trim();
+        const toast=document.createElement('div'); toast.textContent='✓ Renamed to "'+newTitle.trim()+'"'; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:10px 14px;border-radius:8px;z-index:9999;font-size:13px'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),2500);
+      });
+      menu.querySelector('[data-act="delete"]').addEventListener('click', ()=>{
+        if(!confirm('Delete "'+title+'"?')) return;
+        card.style.opacity='0'; setTimeout(()=>card.remove(),300);
+      });
+      const postSub=menu.querySelector('.postpone-sub');
+      const postDate=menu.querySelector('.postpone-date');
+      const postConfirm=menu.querySelector('.postpone-confirm');
+      const postCancel=menu.querySelector('.postpone-cancel');
+      menu.querySelector('[data-act="postpone"]').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        postDate.value=new Date(Date.now()+86400000).toISOString().slice(0,10);
+        postSub.classList.toggle('hidden');
+      });
+      postCancel.addEventListener('click', (e)=>{ e.stopPropagation(); postSub.classList.add('hidden'); });
+      postConfirm.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const d=postDate.value;
+        if(!d){ alert('Pick a date'); return; }
+        postSub.classList.add('hidden'); menu.classList.add('hidden');
+        const dt=new Date(d);
+        const pill=card.querySelector('.font-headline-sm'); if(pill) pill.textContent=String(dt.getDate()).padStart(2,'0');
+        const toast=document.createElement('div'); toast.textContent='⏰ Postponed "'+title+'" to '+d; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:10px 14px;border-radius:8px;z-index:9999;font-size:13px'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),2500);
+      });
+    });
+    document.addEventListener('click', ()=> document.querySelectorAll('.event-menu').forEach(m=>m.classList.add('hidden')));
     // Google Calendar Sync popup
     const syncBtn = document.getElementById('btn-google-sync');
     const syncModal = document.getElementById('google-sync-modal');
@@ -489,7 +536,7 @@ export default function Page(){return (<>
   <div className="pl-[220px] flex flex-col min-h-screen">
     <Header />
     <main className="flex-1 w-full bg-background min-h-0 px-gutter py-space-xl">
-      <div className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: innerHtml}} />
+      <div suppressHydrationWarning className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: innerHtml}} />
     </main>
   </div>
 </>);}
