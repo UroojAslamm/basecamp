@@ -12,6 +12,7 @@ export default function StudyClient() {
   const [qa, setQa] = useState("");
   const [qaAns, setQaAns] = useState("");
   const [genModal,setGenModal]=useState(false);
+  const [genMsg,setGenMsg]=useState<{title:string,body:string}>({title:"",body:""});
   useEffect(()=>{
     let d=getDB();
     // cleanup placeholder lectures like "Lecture 9/10/2026" (keep Recorded Lectures)
@@ -38,13 +39,23 @@ export default function StudyClient() {
     setQaAns(ans);
   };
   const genMore = async()=>{
-    if(!lec) { setGenModal(true); return; }
+    if(!lec) { setGenMsg({title:"Buddy record a lecture first 😛", body:"Buddy record a lecture first, and then ask me a question so i can help you out 😛"}); setGenModal(true); return; }
     const hasContent = (lec.notes && lec.notes.trim().length>20) || (lec.transcript && lec.transcript.trim().length>20);
-    if(!hasContent){ setGenModal(true); return; }
-    // has content -> actually generate
-    const q = await generate(`From notes: ${lec.notes}\nGenerate 1 MCQ JSON with {question, options:[4], answer} about Raft.`);
-    setQaAns(`Generated: ${q}`);
-    setTab("questions");
+    if(!hasContent){ setGenMsg({title:"Buddy record a lecture first 😛", body:"Buddy record a lecture first, and then ask me a question so i can help you out 😛"}); setGenModal(true); return; }
+    // content exists but too thin to generate quality questions
+    const thin = (lec.notes.trim().length < 80 && lec.transcript.trim().length < 80);
+    if(thin){ setGenMsg({title:"Not enough to work with :(", body:"uhmmm, there isnt much information in the notes or lectures that i could use them to help you out with questions, yep kinda sad :("}); setGenModal(true); return; }
+    try{
+      const q = await generate(`From notes: ${lec.notes}\nGenerate 1 MCQ JSON with {question, options:[4], answer} about Raft.`);
+      setQaAns(`Generated: ${q}`);
+      setTab("questions");
+    }catch(e:any){
+      const m=e.message||""; const is429=/429|quota|RESOURCE_EXHAUSTED/i.test(m); const is503=/503|UNAVAILABLE|high demand/i.test(m);
+      if(is503) setGenMsg({title:"OOPS, TRY AGAIN AFTER SOME TIME", body:"This model is currently experiencing high demand. Please try again later."});
+      else if(is429) setGenMsg({title:"Whoa, slow down! 🐢", body:"Gemini free tier quota hit (20 requests/day). Try again in a minute."});
+      else setGenMsg({title:"Oops", body:m});
+      setGenModal(true);
+    }
   };
 
   return (
@@ -78,15 +89,15 @@ export default function StudyClient() {
           {tab==="questions" && <div className="flex flex-col gap-4">
             {(lec.questions as any[]).map((q:any,i)=><div key={i} className="border rounded p-4 bg-surface-container-lowest"><div className="font-medium">{q.question}</div><div className="text-xs text-foreground-muted mt-1">Answer: {q.answer}</div></div>)}
             <button onClick={genMore} className="py-3 px-6 rounded-lg bg-primary-container text-white shadow-sm hover:brightness-110 flex items-center justify-center gap-2 font-medium"><span className="material-symbols-outlined text-[18px]">auto_awesome</span> Generate More Practice Questions</button>
-            {genModal && (()=>{ const hasContent = lec && ((lec.notes && lec.notes.trim().length>20) || (lec.transcript && lec.transcript.trim().length>20)); return (
+            {genModal && (
               <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={()=>setGenModal(false)}>
                 <div className="bg-white rounded-xl p-6 shadow-lg max-w-sm w-full mx-4 text-center flex flex-col gap-3" onClick={e=>e.stopPropagation()}>
-                  <p className="font-headline-sm text-secondary">{hasContent ? "Feature coming soon :D" : "Buddy record a lecture first 😛"}</p>
-                  <p className="text-sm text-foreground-muted">{hasContent ? "AI-generated practice questions will be available soon." : "Buddy record a lecture first, and then ask me a question so i can help you out 😛"}</p>
+                  <p className="font-headline-sm text-secondary">{genMsg.title || "Feature coming soon :D"}</p>
+                  <p className="text-sm text-foreground-muted">{genMsg.body || "AI-generated practice questions will be available soon."}</p>
                   <button onClick={()=>setGenModal(false)} className="px-4 py-2 rounded bg-primary-container text-white text-sm">Close</button>
                 </div>
               </div>
-            )})()}
+            )}
             <div className="border rounded p-4 bg-surface-container-low flex flex-col gap-2">
               <div className="font-label-md">Ask about this lecture</div>
               <div className="flex gap-2"><input value={qa} onChange={e=>setQa(e.target.value)} placeholder="e.g. How does Raft commit?" className="flex-1 border rounded px-3 py-2"/><button onClick={ask} className="px-4 py-2 bg-primary-container rounded">Ask</button></div>
