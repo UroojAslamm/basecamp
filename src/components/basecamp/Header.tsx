@@ -18,7 +18,7 @@ export function Header() {
   const user = db.user;
   const pathname = usePathname() ?? "";
   // Landing and login bring their own chrome.
-  const isMarketing = pathname === "/" || pathname.startsWith("/login");
+  const isMarketing = pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/problem-solution");
   // Desktop: show text+icon on all 4; mobile: icon-only inactive. Hook keeps highlight smooth on resize.
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {

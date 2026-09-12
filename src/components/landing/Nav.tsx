@@ -23,7 +23,8 @@ export function Nav() {
     const el = ref.current!;
     ScrollTrigger.create({
       start: 40,
-      end: "max",
+      // Past max so the trigger never deactivates at the very bottom of the page.
+      end: () => ScrollTrigger.maxScroll(window) + 1,
       onToggle: (self) => el.toggleAttribute("data-scrolled", self.isActive),
     });
   });

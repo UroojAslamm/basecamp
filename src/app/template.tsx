@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // The landing page pins sections with position:fixed; a transformed/filtered ancestor would break that.
-  // It runs its own entrance choreography instead.
-  if (pathname === "/") return <>{children}</>;
+  // It runs its own entrance choreography instead. Same for /problem-solution.
+  if (pathname === "/" || pathname === "/problem-solution") return <>{children}</>;
   return (
     <AnimatePresence mode="wait">
       <motion.div

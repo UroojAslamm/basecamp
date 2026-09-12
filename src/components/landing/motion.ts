@@ -30,13 +30,13 @@ export function setLenis(l: Lenis | null) {
   lenisRef = l;
 }
 
-export function scrollToTarget(target: string) {
+export function scrollToTarget(target: string, immediate = false) {
   const el = document.querySelector<HTMLElement>(target);
   if (!el) return;
   if (lenisRef) {
-    lenisRef.scrollTo(el, { offset: 0, duration: 1.4 });
+    lenisRef.scrollTo(el, { offset: 0, duration: 1.4, immediate, force: true });
   } else {
     const reduce = window.matchMedia(MQ.reduce).matches;
-    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    el.scrollIntoView({ behavior: reduce || immediate ? "auto" : "smooth", block: "start" });
   }
 }
