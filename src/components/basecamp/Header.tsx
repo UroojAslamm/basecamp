@@ -1,33 +1,114 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { useDB } from "@/lib/useDB";
+
+const NAV = [
+  { id: "agent", label: "Agent", icon: "chat", href: "/agent" },
+  { id: "study", label: "Study", icon: "menu_book", href: "/study" },
+  { id: "calendar", label: "Calendar", icon: "calendar_today", href: "/calendar" },
+  { id: "finance", label: "Finance", icon: "pie_chart", href: "/finance" },
+] as const;
 
 export function Header() {
   const { db } = useDB();
   const user = db.user;
+  const pathname = usePathname() ?? "";
+  const isHome = pathname === "/";
+
   return (
     <header className="sticky top-0 h-16 bg-surface/90 backdrop-blur-md border-b border-border z-40 flex items-center justify-between px-gutter shrink-0">
-      <div className="flex items-center gap-space-md">
-        <div className="flex items-center gap-space-xs bg-surface-container-lowest border border-border px-space-sm py-1.5 rounded">
-          <span className="material-symbols-outlined text-[16px] text-foreground-muted">terminal</span>
-          <span className="font-tabular-counter text-tabular-counter text-secondary font-medium">Agent Session Active</span>
-        </div>
-      </div>
-      <div className="flex items-center gap-space-md">
-        <button className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button">
+      <Link href="/" className="font-headline-sm text-headline-sm text-secondary tracking-tight shrink-0">
+        BaseCamp
+      </Link>
+
+      {/* Centre: background highlight slides left↔right — navbar itself stays fixed */}
+      {!isHome && (
+        <nav
+          aria-label="Primary"
+          className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 p-1 rounded-lg bg-surface-container border border-border shadow-sm"
+        >
+          {NAV.map((item) => {
+            const isRecordAsStudy = item.id === "study" && pathname.startsWith("/record");
+            const isActive = pathname === item.href || pathname.startsWith(item.href + "/") || isRecordAsStudy;
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className="relative flex items-center justify-center h-8 rounded isolate"
+              >
+                {/* Only the background glides left↔right — tweaked for silk */}
+                {isActive && (
+                  <motion.div
+                    layoutId="nav-highlight"
+                    className="absolute inset-0 rounded bg-primary-container shadow-sm"
+                    transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
+                  />
+                )}
+                <span
+                  className={
+                    isActive
+                      ? "relative z-10 flex items-center gap-2 px-3.5 h-8 text-surface-container-high font-label-md text-label-md whitespace-nowrap"
+                      : "relative z-10 flex items-center justify-center w-8 h-8 text-secondary"
+                  }
+                >
+                  <span className="material-symbols-outlined text-[18px] leading-none">{item.icon}</span>
+                  <motion.span
+                    initial={false}
+                    animate={{
+                      maxWidth: isActive ? 100 : 0,
+                      opacity: isActive ? 1 : 0,
+                      x: isActive ? 0 : -3,
+                    }}
+                    transition={
+                      isActive
+                        ? { type: "spring", stiffness: 300, damping: 28, mass: 0.7 }
+                        : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+                    }
+                    className="overflow-hidden whitespace-nowrap inline-block"
+                    aria-hidden={!isActive}
+                  >
+                    {item.label}
+                  </motion.span>
+                </span>
+                {!isActive && <span className="absolute inset-0 rounded hover:bg-surface-container-lowest transition-colors duration-200 -z-0" aria-hidden />}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      <div className="flex items-center gap-space-md shrink-0">
+        <button
+          className="hidden sm:flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors"
+          type="button"
+          aria-label="Notifications"
+        >
           <span className="material-symbols-outlined text-[18px]">notifications</span>
         </button>
-        <button className="flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors" type="button">
+        <button
+          className="hidden sm:flex items-center justify-center w-8 h-8 rounded border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors"
+          type="button"
+          aria-label="Settings"
+        >
           <span className="material-symbols-outlined text-[18px]">settings</span>
         </button>
-        <div className="h-5 w-[1px] bg-border"></div>
+        <div className="h-5 w-[1px] bg-border hidden sm:block"></div>
         <div className="flex items-center gap-space-sm">
           <div className="text-right hidden sm:flex flex-col">
             <span className="font-label-md text-label-md text-secondary leading-none">{user.name}</span>
             <span className="font-tabular-counter text-tabular-counter text-foreground-muted">{user.tier}</span>
           </div>
           <div className="w-8 h-8 rounded-full bg-primary-container text-surface-container-high flex items-center justify-center ring-1 ring-border font-label-md text-label-md">
-            {user.name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase()}
+            {user.name
+              .split(" ")
+              .map((p) => p[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase()}
           </div>
         </div>
       </div>

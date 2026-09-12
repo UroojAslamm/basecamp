@@ -64,20 +64,29 @@ export default function AgentClient() {
   return (
     <div className="flex flex-col w-full">
       <div className="flex items-center justify-between pb-space-lg mb-space-md">
-        <div className="flex items-center gap-space-md">
-          <div className="flex items-center gap-space-xs">
-            <span className="font-label-kicker text-label-kicker uppercase text-foreground-muted">Workspace</span>
-            <span className="text-foreground-muted font-body-sm">/</span>
-            <span className="font-headline-sm text-headline-sm text-secondary">Agent</span>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-tabular-counter text-tabular-counter shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-            Active Dispatch
-          </span>
+        <div className="flex items-center gap-space-xs">
+          <span className="font-label-kicker text-label-kicker uppercase text-foreground-muted">Workspace</span>
+          <span className="text-foreground-muted font-body-sm">/</span>
+          <span className="font-headline-sm text-headline-sm text-secondary">Agent</span>
         </div>
-        <div className="flex items-center bg-surface-container px-3 py-1 rounded shadow-sm">
-          <span className="material-symbols-outlined text-[16px] text-secondary mr-2">memory</span>
-          <span className="font-label-md text-label-md text-secondary">Gemini 2.5 Flash</span>
+        <div className="relative group">
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            title="Model switching — Soon"
+            className="flex items-center gap-2 bg-surface-container pl-3 pr-2 py-1.5 rounded border border-border shadow-sm font-label-md text-label-md text-secondary opacity-90 cursor-not-allowed disabled:opacity-90 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[16px] text-secondary">memory</span>
+            <span>Gemma 4 31B IT</span>
+            <span className="material-symbols-outlined text-[16px] text-foreground-muted">expand_more</span>
+            <span className="ml-1 px-1.5 py-0.5 rounded bg-surface-variant border border-border font-tabular-counter text-[10px] leading-none tracking-wide text-foreground-muted">
+              Soon
+            </span>
+          </button>
+          <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-1 whitespace-nowrap px-2 py-1 rounded bg-on-surface text-surface text-[11px] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            Model switching Soon
+          </span>
         </div>
       </div>
 

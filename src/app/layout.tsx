@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 
 import AuthInit from "@/components/basecamp/AuthInit";
 import { ToastProvider } from "@/components/basecamp/Toast";
+import { Header } from "@/components/basecamp/Header";
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
@@ -17,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
       </head>
-      <body className="min-h-full bg-background font-body-md text-on-surface antialiased"><ToastProvider><AuthInit />{children}</ToastProvider></body>
+      <body className="min-h-full bg-background font-body-md text-on-surface antialiased"><ToastProvider><AuthInit /><Header /><div className="min-h-[calc(100vh-4rem)]">{children}</div></ToastProvider></body>
     </html>
   );
 }
