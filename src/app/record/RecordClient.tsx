@@ -120,7 +120,7 @@ export default function RecordClient() {
             const isOpen = openCourse === c.id;
             const isSelected = courseId === c.id;
             return (
-              <div key={c.id} className={`flex flex-col rounded-lg border overflow-hidden shadow-sm ${isSelected ? "border-primary bg-surface-container-lowest" : "border-border/70 bg-surface-container-lowest/70"}`}>
+              <div key={c.id} className={`flex flex-col rounded-[2px] border overflow-hidden shadow-sm ${isSelected ? "border-primary bg-surface-container-lowest" : "border-border/70 bg-surface-container-lowest/70"}`}>
                 <button
                   type="button"
                   onClick={() => { setCourseId(c.id); setOpenCourse(isOpen ? "" : c.id); }}
@@ -138,8 +138,8 @@ export default function RecordClient() {
                   <div className="flex flex-col pl-4 pr-2.5 py-2 space-y-1 border-t border-border/50 bg-surface-container-lowest">
                     {lectures.length === 0 && <div className="text-xs text-foreground-muted p-2">No lectures yet</div>}
                     {lectures.map((l) => (
-                      <div key={l.id} className="flex items-center gap-2.5 p-2 rounded-lg">
-                        <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${l.transcript ? "bg-primary" : "border border-border"}`} />
+                      <div key={l.id} className="flex items-center gap-2.5 p-2 rounded-[2px]">
+                        <span className={`w-2.5 h-2.5 rounded-[2px] flex-shrink-0 ${l.transcript ? "bg-primary" : "border border-border"}`} />
                         <span className="truncate text-secondary font-body-sm text-body-sm">{l.title}</span>
                       </div>
                     ))}
@@ -163,12 +163,12 @@ export default function RecordClient() {
             type="button"
             onClick={startRecording}
             disabled={recording || busy || !courseId}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-surface-container-high font-label-lg text-label-lg shadow-sm transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-primary-container hover:bg-primary text-surface-container-high font-label-lg text-label-lg shadow-sm transition-all disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[18px]">fiber_manual_record</span>
             <span>Start Recording</span>
           </button>
-          <label className={`flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border bg-surface-container-lowest text-secondary font-label-lg text-label-lg shadow-sm transition-all cursor-pointer ${busy || recording ? "opacity-50 pointer-events-none" : "hover:text-primary hover:border-outline"}`}>
+          <label className={`flex items-center gap-2 px-5 py-2.5 rounded-[2px] border border-border bg-surface-container-lowest text-secondary font-label-lg text-label-lg shadow-sm transition-all cursor-pointer ${busy || recording ? "opacity-50 pointer-events-none" : "hover:text-primary hover:border-outline"}`}>
             <span className="material-symbols-outlined text-[18px]">upload_file</span>
             <span>Upload Audio</span>
             <input type="file" accept="audio/*" hidden onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
@@ -176,13 +176,13 @@ export default function RecordClient() {
         </div>
 
         {transcript && (
-          <div className="bg-surface-container-lowest border border-border rounded-lg p-4">
+          <div className="bg-surface-container-lowest border border-border rounded-[2px] p-4">
             <p className="font-label-kicker text-label-kicker uppercase text-foreground-muted mb-2">Transcript</p>
             <p className="font-body-md text-body-md whitespace-pre-wrap">{transcript}</p>
           </div>
         )}
 
-        <div className="bg-surface-container-low rounded-lg p-4 font-tabular-counter text-body-sm flex flex-col gap-1">
+        <div className="bg-surface-container-low rounded-[2px] p-4 font-tabular-counter text-body-sm flex flex-col gap-1">
           <p className="font-label-kicker text-label-kicker uppercase text-foreground-muted mb-1">Agent Action Log</p>
           {log.length ? log.map((l, i) => <div key={i} className="text-secondary">{l}</div>) : <span className="text-foreground-muted">No actions yet</span>}
         </div>
@@ -195,10 +195,10 @@ export default function RecordClient() {
       {/* Recording overlay modal */}
       {recording && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2E5266]/45 backdrop-blur-sm">
-          <div className="w-full max-w-[480px] bg-surface-container-lowest border border-border rounded-xl shadow-2xl p-8 flex flex-col items-center text-center gap-6">
+          <div className="w-full max-w-[480px] bg-surface-container-lowest border border-border rounded-[2px] shadow-2xl p-8 flex flex-col items-center text-center gap-6">
             <div className="flex flex-col items-center gap-2">
-              <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-error-container/60 border border-error/20">
-                <span className={`w-2.5 h-2.5 rounded-full bg-error ${paused ? "" : "animate-pulse"}`} />
+              <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-[2px] bg-error-container/60 border border-error/20">
+                <span className={`w-2.5 h-2.5 rounded-[2px] bg-error ${paused ? "" : "animate-pulse"}`} />
                 <span className="font-tabular-counter text-[14px] font-semibold text-error tracking-tight">
                   {paused ? "Paused" : "Recording"} — {fmtElapsed(elapsed)}
                 </span>
@@ -208,17 +208,17 @@ export default function RecordClient() {
               </p>
             </div>
 
-            <div className="w-full flex items-center justify-center gap-1.5 h-16 py-2 px-4 rounded-lg bg-surface-container-high/30">
+            <div className="w-full flex items-center justify-center gap-1.5 h-16 py-2 px-4 rounded-[2px] bg-surface-container-high/30">
               {BAR_HEIGHTS.map((h, i) => (
                 <span
                   key={i}
-                  className={`w-1.5 rounded-full ${i % 2 === 0 ? "bg-primary-container" : "bg-[#E8846F]"} ${paused ? "" : "animate-pulse"}`}
+                  className={`w-1.5 rounded-[2px] ${i % 2 === 0 ? "bg-primary-container" : "bg-[#E8846F]"} ${paused ? "" : "animate-pulse"}`}
                   style={{ height: `${h * 4}px` }}
                 />
               ))}
             </div>
 
-            <div className="p-3.5 rounded-lg bg-surface-container-low border border-border/70 w-full text-left">
+            <div className="p-3.5 rounded-[2px] bg-surface-container-low border border-border/70 w-full text-left">
               <div className="flex items-center gap-1.5 mb-1 text-foreground-muted font-label-kicker text-[10px] uppercase tracking-wider">
                 <span className="material-symbols-outlined text-[13px]">hearing</span>
                 <span>Live Transcription Preview</span>
@@ -232,7 +232,7 @@ export default function RecordClient() {
               <button
                 type="button"
                 onClick={togglePause}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors font-label-md text-label-md font-medium shadow-sm"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[2px] border border-border bg-surface-container-lowest text-secondary hover:text-primary hover:border-outline transition-colors font-label-md text-label-md font-medium shadow-sm"
               >
                 <span className="material-symbols-outlined text-[18px]">{paused ? "play_arrow" : "pause"}</span>
                 <span>{paused ? "Resume" : "Pause"}</span>
@@ -240,7 +240,7 @@ export default function RecordClient() {
               <button
                 type="button"
                 onClick={stopAndProcess}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-surface-container-high transition-colors font-label-md text-label-md font-medium shadow-sm"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[2px] bg-primary-container hover:bg-primary text-surface-container-high transition-colors font-label-md text-label-md font-medium shadow-sm"
               >
                 <span className="material-symbols-outlined text-[18px]">stop_circle</span>
                 <span>Stop &amp; Process</span>

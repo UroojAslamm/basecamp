@@ -30,8 +30,8 @@ export function Sidebar({ active = "study" }: { active?: string }) {
                   aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
-                      ? "flex items-center gap-space-sm px-space-sm py-2 bg-primary-container text-surface-container-high font-label-lg rounded shadow-sm"
-                      : "flex items-center gap-space-sm px-space-sm py-2 rounded text-secondary hover:bg-surface-variant hover:text-on-surface font-label-lg transition-colors"
+                      ? "flex items-center gap-space-sm px-space-sm py-2 bg-primary-container text-surface-container-high font-label-lg rounded-[2px] shadow-sm"
+                      : "flex items-center gap-space-sm px-space-sm py-2 rounded-[2px] text-secondary hover:bg-surface-variant hover:text-on-surface font-label-lg transition-colors"
                   }
                 >
                   <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
@@ -55,7 +55,7 @@ export function Sidebar({ active = "study" }: { active?: string }) {
                 <Link
                   key={s.id}
                   href={`/agent?session=${s.id}`}
-                  className="p-space-xs px-space-sm rounded hover:bg-surface-variant/70 transition-colors group flex flex-col gap-0.5"
+                  className="p-space-xs px-space-sm rounded-[2px] hover:bg-surface-variant/70 transition-colors group flex flex-col gap-0.5"
                 >
                   <span className="font-body-sm text-body-sm text-secondary truncate group-hover:text-primary transition-colors">{s.title}</span>
                 </Link>
@@ -64,8 +64,8 @@ export function Sidebar({ active = "study" }: { active?: string }) {
           </div>
         </div>
         <div className="p-space-sm border-t border-border bg-surface-container-high/80">
-          <div className="flex items-center gap-space-sm px-space-xs py-1.5 rounded">
-            <span className="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span>
+          <div className="flex items-center gap-space-sm px-space-xs py-1.5 rounded-[2px]">
+            <span className="w-2 h-2 rounded-[2px] bg-tertiary-container animate-pulse"></span>
             <span className="font-tabular-counter text-tabular-counter text-foreground-muted tracking-tight">BaseCamp Neural v3.2</span>
           </div>
         </div>

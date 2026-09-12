@@ -117,9 +117,13 @@
   --text-headline-lg-mobile: 30px;
   --text-headline-lg-mobile--line-height: 36px;
 
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.5rem;
-  --radius-full: 0.75rem;
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+  --radius-full: 2px;
 }
 
 * { scrollbar-width: none; }
