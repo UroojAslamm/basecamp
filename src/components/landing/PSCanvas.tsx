@@ -4,7 +4,7 @@
  * WebGL for /problem-solution. Loaded via next/dynamic (ssr:false) so three stays out of the shared bundle.
  *
  * The problem → solution story in one scene:
- *   fragments → four restless point clusters (notes, syllabus, calendar, budget) joined by broken, flickering links
+ *   fragments → three restless point clusters (notes, budget, calendar — one per specialist) joined by broken, flickering links
  *   converge  → scroll (`progress`, written by GSAP) flies every point into a single Agent core
  *   ring      → a tilted orbit fades in once the core has formed
  */
@@ -16,22 +16,18 @@ import * as THREE from "three";
 import { TOKENS } from "./tokens";
 
 const CENTERS: [number, number, number][] = [
-  [-2.2, 1.25, 0.2],
-  [2.05, 1.4, -0.6],
-  [-1.85, -1.4, 0.5],
-  [2.25, -1.15, -0.2],
+  [-2.2, 1.2, 0.2], // notes → Study
+  [2.15, 1.05, -0.5], // budget → Finance
+  [0.0, -1.65, 0.35], // calendar → Calendar
 ];
 const PAIRS: [number, number][] = [
   [0, 1],
-  [2, 3],
-  [0, 2],
-  [1, 3],
-  [0, 3],
   [1, 2],
+  [0, 2],
 ];
 const TILT = 0.5;
 
-// Keep in sync with the drift applied to uC0..uC3 below.
+// Keep in sync with the drift applied to uC0..uC2 below.
 function center(g: number, t: number, out: THREE.Vector3) {
   const c = CENTERS[g];
   return out.set(c[0] + Math.sin(t * 0.35 + g * 1.7) * 0.2, c[1] + Math.cos(t * 0.3 + g * 2.3) * 0.16, c[2]);
@@ -50,7 +46,6 @@ const vertex = /* glsl */ `
   uniform vec3 uC0;
   uniform vec3 uC1;
   uniform vec3 uC2;
-  uniform vec3 uC3;
   attribute vec4 aData;    // group, rand, param, size
   attribute vec3 aTarget;  // home on the Agent core
   attribute vec3 aColor;
@@ -62,8 +57,7 @@ const vertex = /* glsl */ `
   vec3 centerOf(float g) {
     if (g < 0.5) return uC0;
     if (g < 1.5) return uC1;
-    if (g < 2.5) return uC2;
-    return uC3;
+    return uC2;
   }
 
   void main() {
@@ -73,7 +67,7 @@ const vertex = /* glsl */ `
     vec3 col = aColor;
     float alpha;
 
-    if (g < 3.5) {
+    if (g < 2.5) {
       // Fragment: spin in place, jitter like a notification badge that won't go away
       vec3 local = position;
       local.xz = rot(uTime * 0.25 + g) * local.xz;
@@ -122,8 +116,8 @@ const fragment = /* glsl */ `
 `;
 
 function buildPointData() {
-  const PER = 700;
-  const FRAGS = PER * 4;
+  const PER = 930;
+  const FRAGS = PER * 3;
   const DUST = 1200;
   const RING = 700;
   const total = FRAGS + DUST + RING;
@@ -133,7 +127,7 @@ function buildPointData() {
   const color2 = new Float32Array(total * 3);
   const data = new Float32Array(total * 4);
 
-  const fragPal = [rgb(TOKENS.primaryContainer), rgb(TOKENS.secondary), rgb(TOKENS.tertiaryContainer), rgb(TOKENS.outline)];
+  const fragPal = [rgb(TOKENS.primaryContainer), rgb(TOKENS.secondary), rgb(TOKENS.tertiaryContainer)];
   const corePal = [rgb(TOKENS.primaryContainer), rgb(TOKENS.primary), rgb(TOKENS.onSurface)];
   const dustPal = [rgb(TOKENS.outline), rgb(TOKENS.outlineVariant)];
 
@@ -146,7 +140,7 @@ function buildPointData() {
   const golden = Math.PI * (3 - Math.sqrt(5));
 
   let i = 0;
-  for (let g = 0; g < 4; g++) {
+  for (let g = 0; g < 3; g++) {
     for (let k = 0; k < PER; k++, i++) {
       const v = new THREE.Vector3().randomDirection().multiplyScalar(0.5 * Math.pow(Math.random(), 0.6));
       position.set([v.x, v.y, v.z], i * 3);
@@ -194,7 +188,7 @@ function Scene({ progress }: { progress: RefObject<number> }) {
   const points = useRef<PointsObj>(null);
   const lines = useRef<LinesObj>(null);
   const mouse = useRef({ x: 0, y: 0 });
-  const cs = useRef([0, 1, 2, 3].map(() => new THREE.Vector3()));
+  const cs = useRef([0, 1, 2].map(() => new THREE.Vector3()));
   const { viewport, gl } = useThree();
 
   const uniforms = useMemo(
@@ -206,7 +200,6 @@ function Scene({ progress }: { progress: RefObject<number> }) {
       uC0: { value: new THREE.Vector3() },
       uC1: { value: new THREE.Vector3() },
       uC2: { value: new THREE.Vector3() },
-      uC3: { value: new THREE.Vector3() },
     }),
     []
   );
@@ -237,11 +230,10 @@ function Scene({ progress }: { progress: RefObject<number> }) {
     const converge: number = u.uConverge.value;
 
     const c = cs.current;
-    for (let k = 0; k < 4; k++) center(k, t, c[k]);
+    for (let k = 0; k < 3; k++) center(k, t, c[k]);
     u.uC0.value.copy(c[0]);
     u.uC1.value.copy(c[1]);
     u.uC2.value.copy(c[2]);
-    u.uC3.value.copy(c[3]);
 
     g.rotation.y += (mouse.current.x * 0.3 - g.rotation.y) * Math.min(1, dt * 2.5);
     g.rotation.x += (mouse.current.y * 0.16 - g.rotation.x) * Math.min(1, dt * 2.5);

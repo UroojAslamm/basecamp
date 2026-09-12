@@ -8,37 +8,46 @@ const DRAW = { pathLength: 1, strokeDasharray: "1", strokeDashoffset: "0" } as c
 
 /* ───────────────────────── 01 · The student as the integration layer ───────────────────────── */
 
+// One app per specialist BaseCamp replaces: notes → Study, budget → Finance, calendar → Calendar.
 const APPS = [
   { label: "Notes app", icon: "description", x: 110, y: 70 },
-  { label: "syllabus.pdf", icon: "picture_as_pdf", x: 450, y: 70 },
-  { label: "Calendar", icon: "calendar_today", x: 110, y: 370 },
-  { label: "budget.xlsx", icon: "table_chart", x: 450, y: 370 },
+  { label: "budget.xlsx", icon: "table_chart", x: 450, y: 70 },
+  { label: "Calendar", icon: "calendar_today", x: 280, y: 380 },
 ];
 const BROKEN: [number, number][] = [
   [0, 1],
-  [2, 3],
+  [1, 2],
   [0, 2],
-  [1, 3],
 ];
-const CHORES = ["re-type", "re-read", "remember", "reconcile"];
-const YOU = { x: 280, y: 220 };
+const CHORES = ["re-read", "reconcile", "re-type"];
+const YOU = { x: 280, y: 200 };
+
+/** Where the line from box `a` toward box `b` leaves the 150×44 frame of `a` (any angle). */
+function edge(a: { x: number; y: number }, b: { x: number; y: number }) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const s = Math.min(dx ? 75 / Math.abs(dx) : Infinity, dy ? 22 / Math.abs(dy) : Infinity) * 1.08;
+  return [lerp(a.x, a.x + dx, s), lerp(a.y, a.y + dy, s)] as const;
+}
 
 const lerp = (a: number, b: number, t: number) => Math.round((a + (b - a) * t) * 100) / 100;
 
 export function ScatterDiagram() {
   return (
-    <svg viewBox="0 0 560 440" className="h-auto w-full overflow-visible" role="img" aria-label="Four apps with no connection between them. The student sits in the middle, manually re-typing, re-reading, remembering and reconciling between each one.">
+    <svg viewBox="0 0 560 440" className="h-auto w-full overflow-visible" role="img" aria-label="Three apps with no connection between them. The student sits in the middle, manually re-reading, reconciling and re-typing between each one.">
       {/* App ↔ app: the links that should exist, broken in the middle */}
       {BROKEN.map(([a, b], i) => {
         const A = APPS[a];
         const B = APPS[b];
-        const horiz = A.y === B.y;
-        const [x1, y1] = horiz ? [A.x + 75, A.y] : [A.x, A.y + 22];
-        const [x2, y2] = horiz ? [B.x - 75, B.y] : [B.x, B.y - 22];
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
-        const gap = 14;
-        const [g1x, g1y, g2x, g2y] = horiz ? [mx - gap, my, mx + gap, my] : [mx, my - gap, mx, my + gap];
+        const [x1, y1] = edge(A, B);
+        const [x2, y2] = edge(B, A);
+        const mx = lerp(x1, x2, 0.5);
+        const my = lerp(y1, y2, 0.5);
+        // A 14px gap either side of the midpoint, along the link
+        const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+        const gx = ((x2 - x1) / len) * 14;
+        const gy = ((y2 - y1) / len) * 14;
+        const [g1x, g1y, g2x, g2y] = [lerp(mx, mx - gx, 1), lerp(my, my - gy, 1), lerp(mx, mx + gx, 1), lerp(my, my + gy, 1)];
         return (
           <g key={i}>
             <path d={`M ${x1} ${y1} L ${g1x} ${g1y}`} className="ps-sd-broken fill-none stroke-outline" strokeWidth="1.25" {...DRAW} />
@@ -158,10 +167,9 @@ const PADT = 44;
 const PADB = 36;
 const TMAX = 120;
 const SWITCHES = [
-  { t: 16, label: "syllabus.pdf" },
-  { t: 41, label: "budget.xlsx" },
-  { t: 66, label: "calendar" },
-  { t: 91, label: "notes app" },
+  { t: 20, label: "budget.xlsx" },
+  { t: 55, label: "calendar" },
+  { t: 90, label: "notes app" },
 ];
 const cx = (t: number) => PADL + (t / TMAX) * (CW - PADL - PADR);
 const cy = (f: number) => PADT + (1 - f / 100) * (CH - PADT - PADB);
@@ -189,7 +197,7 @@ const CHART = chartPaths();
 
 export function FocusChart() {
   return (
-    <svg viewBox={`0 0 ${CW} ${CH}`} className="h-auto w-full min-w-[560px] overflow-visible" role="img" aria-label="Illustrative chart of focus over a two-hour study session. With four separate apps, focus drops sharply at each of four app switches and needs about 23 minutes to recover. With one agent, focus stays steady. The area between the lines is lost focus.">
+    <svg viewBox={`0 0 ${CW} ${CH}`} className="h-auto w-full min-w-[560px] overflow-visible" role="img" aria-label="Illustrative chart of focus over a two-hour study session. With three separate apps, focus drops sharply at each of three app switches and needs about 23 minutes to recover. With one agent, focus stays steady. The area between the lines is lost focus.">
       {[0, 50, 100].map((f) => (
         <g key={f}>
           <line x1={PADL} x2={CW - PADR} y1={cy(f)} y2={cy(f)} className="stroke-inverse-on-surface/10" strokeWidth="1" />
@@ -340,14 +348,13 @@ export function FlowDiagram({ vertical }: { vertical: boolean }) {
 export function FragmentMark({ className = "" }: { className?: string }) {
   const c = 160;
   const pts = [
-    [58, 66],
-    [262, 70],
-    [64, 256],
-    [258, 250],
+    [62, 84],
+    [258, 84],
+    [160, 276],
   ];
-  const tones = ["fill-primary-container", "fill-secondary", "fill-tertiary-container", "fill-outline"];
+  const tones = ["fill-primary-container", "fill-secondary", "fill-tertiary-container"];
   return (
-    <svg viewBox="0 0 320 320" className={className} role="img" aria-label="Four separate apps pulled into one BaseCamp agent">
+    <svg viewBox="0 0 320 320" className={className} role="img" aria-label="Three separate apps pulled into one BaseCamp agent">
       <circle cx={c} cy={c} r="112" className="fill-none stroke-border" strokeWidth="1" strokeDasharray="2 5" />
       {pts.map(([x, y], i) => (
         <g key={i}>

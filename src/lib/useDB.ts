@@ -1,32 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { getDB, getSeedDB, type DB } from "./db";
+import { useCallback, useSyncExternalStore } from "react";
+import { getDB, getSeedDB, subscribe } from "./db";
 
 /**
- * Shared localStorage-DB subscription hook.
- * Reads `basecamp:db` on mount, re-reads on every mutation via `refresh()`,
- * and stays in sync across tabs/windows via the native `storage` event.
- *
- * The initial state must match the server-rendered markup (which can't see
- * localStorage), so it starts from the raw seed and swaps in the real
- * persisted value inside the effect below, after hydration.
+ * Shared DB subscription. Every mutation through `update()` (UI or agent tool)
+ * re-renders all subscribers, and the native `storage` event keeps tabs in sync.
+ * SSR + the hydration render use the seed snapshot; the persisted value swaps in right after.
  */
 export function useDB() {
-  const [db, setDb] = useState<DB>(getSeedDB);
-
-  const refresh = useCallback(() => {
-    setDb(getDB());
-  }, []);
-
-  useEffect(() => {
-    refresh();
-    const onStorage = (e: StorageEvent) => {
-      if (!e.key || e.key === "basecamp:db") refresh();
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, [refresh]);
-
+  const db = useSyncExternalStore(subscribe, getDB, getSeedDB);
+  // Kept for callers written against the old manual-refresh API; the store already re-renders.
+  const refresh = useCallback(() => {}, []);
   return { db, refresh };
+}
+
+const noopSubscribe = () => () => {};
+/** True only after hydration — gate anything that must not render on the server. */
+export function useHydrated() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
 }

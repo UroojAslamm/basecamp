@@ -121,13 +121,13 @@ No server secrets.
 
 ## TODO — Strike Through One-by-One
 
-- [ ] **T1.** `src/lib/db.ts` + `public/data/db.json` seed (3 courses, localStorage wrapper)
-- [ ] **T2.** `src/lib/assembly.ts` — direct AssemblyAI upload+transcribe client util
-- [ ] **T3.** `src/lib/gemini.ts` — direct Gemini client util (non-streaming + fake stream helper)
-- [ ] **T4.** `src/lib/tools.ts` — tool registry + executors (shared)
-- [ ] **T5.** `/record` page — course picker, MediaRecorder/upload, transcript preview, agent decision log
-- [ ] **T6.** Wire Study → use DB lectures + notes + Q generation (replace static Raft mock with real data)
-- [ ] **T7.** Wire Agent Chat (`/agent`) — tool-aware Gemini calls, fake streaming UI
-- [ ] **T8.** Make Calendar/Finance read from DB (agent-generated events show up)
-- [ ] **T9.** Mock login (hardcoded Julian, localStorage flag) + route guard if needed
-- [ ] **T10.** Demo polish — seed data, empty states, error toasts, `npm run build` green
+- [x] ~~**T1.** `src/lib/db.ts` + `public/data/db.json` seed (3 courses, localStorage wrapper)~~
+- [x] ~~**T2.** `src/lib/assembly.ts` — direct AssemblyAI upload+transcribe client util~~
+- [x] ~~**T3.** `src/lib/gemini.ts` — direct Gemini client util (non-streaming + fake stream helper)~~
+- [x] ~~**T4.** `src/lib/tools.ts` — tool registry + executors (shared)~~
+- [x] ~~**T5.** `/record` page — course picker, MediaRecorder/upload, transcript preview, agent decision log~~
+- [x] ~~**T6.** Wire Study → use DB lectures + notes + Q generation (replace static Raft mock with real data)~~
+- [x] ~~**T7.** Wire Agent Chat (`/agent`) — tool-aware Gemini calls, fake streaming UI~~
+- [x] ~~**T8.** Make Calendar/Finance read from DB (agent-generated events show up)~~
+- [x] ~~**T9.** Mock login (hardcoded Julian, localStorage flag) + route guard if needed~~
+- [x] ~~**T10.** Demo polish — seed data, empty states, error toasts, `npm run build` green~~

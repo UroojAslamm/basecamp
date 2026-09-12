@@ -13,7 +13,7 @@ function parseISO(v: string) {
 function fmtDisplay(v: string) {
   if (!v) return "";
   const dt = parseISO(v);
-  return dt.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function DatePicker({ value, onChange, className }: { value: string; onChange: (v: string) => void; className?: string }) {
@@ -21,9 +21,12 @@ export function DatePicker({ value, onChange, className }: { value: string; onCh
   const [view, setView] = useState(() => parseISO(value || toISO(new Date())));
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // Follow external value changes (render-time sync instead of an effect).
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
     if (value) setView(parseISO(value));
-  }, [value]);
+  }
 
   useEffect(() => {
     const h = (e: MouseEvent) => {
@@ -79,7 +82,7 @@ export function DatePicker({ value, onChange, className }: { value: string; onCh
               <button type="button" onClick={() => setView(new Date(y, m - 1, 1))} className="w-7 h-7 rounded-[2px] hover:bg-surface-container flex items-center justify-center text-secondary">
                 <span className="material-symbols-outlined text-[18px]">chevron_left</span>
               </button>
-              <span className="font-label-lg text-label-lg text-secondary font-semibold">{view.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span>
+              <span className="font-label-lg text-label-lg text-secondary font-semibold">{view.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
               <button type="button" onClick={() => setView(new Date(y, m + 1, 1))} className="w-7 h-7 rounded-[2px] hover:bg-surface-container flex items-center justify-center text-secondary">
                 <span className="material-symbols-outlined text-[18px]">chevron_right</span>
               </button>

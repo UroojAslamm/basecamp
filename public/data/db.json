@@ -1,28 +1,36 @@
 {
-  "user": { "id": "julian", "name": "Julian Vance", "tier": "Scholar — Tier I" },
+  "user": { "id": "julian", "name": "Julian Vance", "tier": "Scholar — Tier I", "email": "julian.vance@university.edu", "school": "Northbridge University" },
   "courses": [
     {
       "id": "cs301",
       "code": "CS301",
       "name": "Distributed Systems",
+      "color": "#8B4513",
+      "instructor": "Prof. Ongaro",
       "weeks": [
-        { "id": "cs301-w04", "title": "Week 04: Consensus Protocols", "chapters": [{ "id": "cs301-w04-c02", "title": "Chapter 2: Raft Algorithm" }] }
+        { "id": "cs301-w01", "index": 1, "title": "Week 01: Time & Ordering", "chapters": [{ "id": "cs301-w01-c01", "title": "Chapter 1: Logical Clocks" }] },
+        { "id": "cs301-w02", "index": 2, "title": "Week 02: Consensus Protocols", "chapters": [{ "id": "cs301-w02-c02", "title": "Chapter 2: Raft Algorithm" }] }
       ]
     },
     {
       "id": "econ210",
       "code": "ECON210",
       "name": "Behavioral Macroeconomics",
+      "color": "#3F6377",
+      "instructor": "Dr. Thaler",
       "weeks": [
-        { "id": "econ210-w01", "title": "Week 01: Bounded Rationality", "chapters": [{ "id": "econ210-w01-c01", "title": "Chapter 1: Heuristics & Biases" }] }
+        { "id": "econ210-w01", "index": 1, "title": "Week 01: Bounded Rationality", "chapters": [{ "id": "econ210-w01-c01", "title": "Chapter 1: Heuristics & Biases" }] },
+        { "id": "econ210-w02", "index": 2, "title": "Week 02: Expectations", "chapters": [{ "id": "econ210-w02-c02", "title": "Chapter 2: Expectation Formation" }] }
       ]
     },
     {
       "id": "phil140",
       "code": "PHIL140",
       "name": "Epistemology & Logic",
+      "color": "#90402F",
+      "instructor": "Prof. Zagzebski",
       "weeks": [
-        { "id": "phil140-w01", "title": "Week 01: Foundations of Knowledge", "chapters": [{ "id": "phil140-w01-c01", "title": "Chapter 1: Justification & Truth" }] }
+        { "id": "phil140-w01", "index": 1, "title": "Week 01: Foundations of Knowledge", "chapters": [{ "id": "phil140-w01-c01", "title": "Chapter 1: Justification & Truth" }] }
       ]
     }
   ],
@@ -30,30 +38,134 @@
     {
       "id": "lec-cs301-01",
       "courseId": "cs301",
-      "title": "Leader Election",
-      "date": "2024-10-07",
-      "chapterId": "cs301-w04-c02",
-      "transcript": "Raft leader election begins when followers timeout...",
-      "notes": "Leader election uses randomized timeouts (150-300ms) to avoid split votes. Candidate requests votes via RequestVote RPC, needs majority.",
-      "questions": []
+      "weekId": "cs301-w01",
+      "chapterId": "cs301-w01-c01",
+      "title": "Lamport Clocks & Causality",
+      "termDay": 2,
+      "summary": "Physical clocks drift, so distributed systems order events logically. Lamport clocks capture the happened-before relation; vector clocks also detect concurrency.",
+      "transcript": "Okay, let's get started. Today is about time, and specifically why we can't trust it in a distributed system. Every machine has a physical clock, but those clocks drift, and even with NTP you can be off by milliseconds. So instead of asking what time something happened, we ask what happened before what. Lamport defined the happened-before relation: if two events are on the same process, the earlier one happened before the later one. If a message is sent and received, the send happened before the receive. And it's transitive. A Lamport clock is just a counter. Each process increments its counter before every event, attaches the counter to every message, and on receive sets its counter to the max of its own and the message's, plus one. The guarantee is one-directional: if A happened before B, then the timestamp of A is less than B. The reverse isn't true. That's where vector clocks come in. A vector clock keeps one counter per process, so you can tell when two events are concurrent. Read chapter one before Wednesday, and there will be a short quiz on clocks in the lab.",
+      "notes": "## Summary\nPhysical clocks drift, so distributed systems order events **logically** rather than by wall-clock time.\n\n## Key points\n- The **happened-before** relation (→) is defined by process order, message send/receive, and transitivity.\n- A **Lamport clock** is a per-process counter: increment before each event, piggyback on messages, and on receive set `max(local, msg) + 1`.\n- Guarantee: if A → B then L(A) < L(B). The converse does *not* hold.\n- **Vector clocks** keep one counter per process and can detect **concurrent** events.\n\n## Why it matters\nOrdering without synchronized clocks underpins replication, snapshots and consensus (next week: Raft).",
+      "keyTerms": [
+        { "term": "Happened-before", "definition": "Partial order of events defined by process order, message causality and transitivity." },
+        { "term": "Lamport clock", "definition": "A scalar logical counter that respects the happened-before relation." },
+        { "term": "Vector clock", "definition": "A per-process array of counters that can detect concurrent events." },
+        { "term": "Clock drift", "definition": "The gradual divergence of physical clocks on different machines." }
+      ],
+      "questions": [
+        { "id": "q-cs1-1", "question": "On receiving a message with timestamp t, a Lamport clock with local value c becomes…", "options": ["t + 1", "c + 1", "max(c, t) + 1", "min(c, t)"], "answerIndex": 2, "explanation": "The receiver jumps past both its own history and the sender's, then counts the receive event." },
+        { "id": "q-cs1-2", "question": "If L(A) < L(B) for Lamport timestamps, what can you conclude?", "options": ["A happened before B", "B happened before A", "Nothing definite about causality", "A and B are concurrent"], "answerIndex": 2, "explanation": "Lamport clocks only guarantee A → B ⇒ L(A) < L(B); the converse does not hold." },
+        { "id": "q-cs1-3", "question": "Which mechanism can detect that two events are concurrent?", "options": ["NTP", "Lamport clocks", "Vector clocks", "Physical timestamps"], "answerIndex": 2, "explanation": "Vector clocks compare component-wise; incomparable vectors mean concurrency." }
+      ]
     },
     {
       "id": "lec-cs301-02",
       "courseId": "cs301",
-      "title": "Log Replication & Safety",
-      "date": "2024-10-09",
-      "chapterId": "cs301-w04-c02",
-      "transcript": "Log replication ensures safety. Leader replicates entries...",
-      "notes": "Leader commits entry only when replicated on majority. State machine safety guaranteed via commit constraints (Ongaro §5.4.2).",
+      "weekId": "cs301-w02",
+      "chapterId": "cs301-w02-c02",
+      "title": "Leader Election",
+      "termDay": 7,
+      "summary": "Raft elects a single leader per term using randomized election timeouts and majority votes via RequestVote RPCs.",
+      "transcript": "Raft is designed to be understandable, and the first piece is leader election. Every server is a follower, a candidate, or a leader. Followers expect heartbeats from the leader. If a follower hears nothing for an election timeout, it becomes a candidate, increments its term, votes for itself and sends RequestVote RPCs to everyone. It wins if it gets votes from a majority. Each server votes for at most one candidate per term, first come first served, which is why there can be at most one leader per term. What about split votes? If two candidates start at the same time they can split the vote and nobody wins. Raft solves this with randomized election timeouts, typically between 150 and 300 milliseconds, so one server usually times out first and wins before the others wake up. Terms act like a logical clock: any server that sees a higher term immediately steps down to follower.",
+      "notes": "## Summary\nRaft elects a single **leader per term** using randomized election timeouts and majority votes.\n\n## Key points\n- Servers are **followers**, **candidates**, or **leaders**; leaders send periodic heartbeats.\n- On an **election timeout** a follower becomes a candidate, increments its **term**, votes for itself and sends `RequestVote` RPCs.\n- A candidate needs votes from a **majority**; each server grants at most one vote per term.\n- **Randomized timeouts (150–300 ms)** make split votes rare.\n- Seeing a higher term forces a server back to follower — terms act as a logical clock.",
+      "keyTerms": [
+        { "term": "Term", "definition": "A monotonically increasing election epoch that acts as a logical clock in Raft." },
+        { "term": "RequestVote", "definition": "The RPC a candidate sends to gather votes for a term." },
+        { "term": "Election timeout", "definition": "Randomized delay after which a follower starts an election." },
+        { "term": "Split vote", "definition": "An election where no candidate reaches a majority." }
+      ],
       "questions": [
-        { "id": "q1", "question": "Under Raft, what condition must be satisfied before a leader can safely commit a log entry?", "options": ["Copied to one backup", "Replicated on majority", "All followers ack", "Highest log index"], "answer": "B" },
-        { "id": "q2", "question": "How does Raft resolve split votes?", "options": ["Fallback to Paxos", "Randomized timeouts", "Lowest IP wins", "Term reset"], "answer": "B" }
+        { "id": "q-cs2-1", "question": "How does Raft make split votes unlikely?", "options": ["Fallback to Paxos", "Randomized election timeouts", "Lowest IP address wins", "Resetting the term to zero"], "answerIndex": 1, "explanation": "Staggered timeouts mean one server usually starts — and wins — before others." },
+        { "id": "q-cs2-2", "question": "How many votes can a server grant per term?", "options": ["Unlimited", "One per candidate", "At most one", "Exactly two"], "answerIndex": 2, "explanation": "One vote per term guarantees at most one leader per term." },
+        { "id": "q-cs2-3", "question": "A leader receives a message carrying a higher term. It…", "options": ["Ignores it", "Starts a new election", "Steps down to follower", "Doubles its heartbeat rate"], "answerIndex": 2, "explanation": "Higher terms always win; stale leaders revert to follower." }
+      ]
+    },
+    {
+      "id": "lec-cs301-03",
+      "courseId": "cs301",
+      "weekId": "cs301-w02",
+      "chapterId": "cs301-w02-c02",
+      "title": "Log Replication & Safety",
+      "termDay": 9,
+      "summary": "The leader replicates log entries with AppendEntries and commits an entry once it is stored on a majority, guaranteeing state-machine safety.",
+      "transcript": "Once we have a leader, it handles every client request. The leader appends the command to its log and sends AppendEntries RPCs to the followers. An entry is committed once the leader has replicated it on a majority of servers, and only then is it applied to the state machine and returned to the client. AppendEntries includes the index and term of the previous entry, and a follower rejects the call if it doesn't have a matching entry. That consistency check gives us the log matching property: if two logs contain an entry with the same index and term, the logs are identical up to that point. For safety, a candidate can only win an election if its log is at least as up to date as a majority, so a new leader always contains every committed entry. Important reminder: the midterm is on Thursday of week four, in this room, covering clocks, leader election and log replication.",
+      "notes": "## Summary\nThe leader replicates entries with `AppendEntries`; an entry is **committed once stored on a majority**.\n\n## Key points\n- Clients talk only to the **leader**, which appends commands to its log.\n- `AppendEntries` carries the previous entry's index and term — a **consistency check**.\n- **Log Matching Property:** same index + term ⇒ logs identical up to that entry.\n- **Commit rule:** replicated on a majority → apply to state machine → reply to client.\n- **Election restriction:** only candidates with up-to-date logs can win, so leaders hold every committed entry (Ongaro §5.4.2).\n\n## Mentioned deadlines\n- **Midterm Thursday of week 4** — clocks, leader election, log replication.",
+      "keyTerms": [
+        { "term": "AppendEntries", "definition": "RPC used by the leader to replicate log entries and as a heartbeat." },
+        { "term": "Committed entry", "definition": "A log entry stored on a majority of servers and safe to apply." },
+        { "term": "Log Matching Property", "definition": "Entries with equal index and term imply identical preceding logs." },
+        { "term": "Election restriction", "definition": "Voters reject candidates whose log is less up to date than their own." }
+      ],
+      "questions": [
+        { "id": "q-cs3-1", "question": "Under Raft, what must be true before a leader can safely commit a log entry?", "options": ["Copied to one backup", "Replicated on a majority", "Acknowledged by all followers", "It has the highest log index"], "answerIndex": 1, "explanation": "Majority replication guarantees any future leader will have the entry." },
+        { "id": "q-cs3-2", "question": "What does the AppendEntries consistency check compare?", "options": ["Client IDs", "The previous entry's index and term", "Wall-clock timestamps", "The follower's vote"], "answerIndex": 1, "explanation": "Followers reject appends that don't match their entry at prevLogIndex/prevLogTerm." },
+        { "id": "q-cs3-3", "question": "Why does a new Raft leader always contain every committed entry?", "options": ["It copies logs from all followers first", "The election restriction", "Clients resend requests", "Committed entries are broadcast twice"], "answerIndex": 1, "explanation": "Voters refuse candidates with less up-to-date logs." },
+        { "id": "q-cs3-4", "question": "The Log Matching Property states that if two logs share an entry with the same index and term…", "options": ["They are identical up to that entry", "The follower must truncate", "The leader steps down", "Both entries are uncommitted"], "answerIndex": 0, "explanation": "Induction over the consistency check gives identical prefixes." }
+      ]
+    },
+    {
+      "id": "lec-econ210-01",
+      "courseId": "econ210",
+      "weekId": "econ210-w01",
+      "chapterId": "econ210-w01-c01",
+      "title": "Heuristics & Biases",
+      "termDay": 3,
+      "summary": "People rely on mental shortcuts — availability, anchoring, representativeness — that produce systematic, predictable errors in economic decisions.",
+      "transcript": "Classical models assume agents optimize with unlimited computing power. Herbert Simon called that unrealistic and proposed bounded rationality: people satisfice instead of optimize. Kahneman and Tversky then showed that the shortcuts we use, heuristics, create systematic biases. The availability heuristic means we judge probability by how easily examples come to mind, so people overestimate plane crashes after seeing one on the news. Anchoring means an initial number, even a random one, pulls our estimates toward it. Representativeness means we judge by similarity to a stereotype and ignore base rates. These are not random mistakes; they're predictable, which is why they matter for macroeconomics. If biases are systematic they don't cancel out in aggregate. For next time, read the Kahneman and Tversky 1974 paper.",
+      "notes": "## Summary\nPeople use **heuristics** — mental shortcuts — that produce **systematic, predictable** errors.\n\n## Key points\n- **Bounded rationality** (Simon): agents *satisfice* rather than optimize.\n- **Availability**: probability judged by ease of recall.\n- **Anchoring**: an initial value biases later estimates, even if irrelevant.\n- **Representativeness**: judging by similarity while ignoring base rates.\n- Systematic biases **don't cancel out** in aggregate — hence their macro relevance.",
+      "keyTerms": [
+        { "term": "Bounded rationality", "definition": "Decision-making limited by information, cognition and time, leading to satisficing." },
+        { "term": "Availability heuristic", "definition": "Judging likelihood by how easily examples come to mind." },
+        { "term": "Anchoring", "definition": "Over-reliance on an initial reference value when estimating." },
+        { "term": "Representativeness", "definition": "Judging probability by similarity to a prototype, neglecting base rates." }
+      ],
+      "questions": [
+        { "id": "q-ec1-1", "question": "After seeing news of a plane crash, people overestimate flight risk. Which heuristic?", "options": ["Anchoring", "Availability", "Representativeness", "Loss aversion"], "answerIndex": 1, "explanation": "Vivid, recent examples are easy to recall, inflating perceived probability." },
+        { "id": "q-ec1-2", "question": "Simon's term for choosing a 'good enough' option is…", "options": ["Optimizing", "Satisficing", "Hedging", "Discounting"], "answerIndex": 1, "explanation": "Satisficing is the core behaviour under bounded rationality." },
+        { "id": "q-ec1-3", "question": "Why do systematic biases matter for macroeconomics?", "options": ["They are random and cancel out", "They only affect experts", "They do not cancel out in aggregate", "They only occur in labs"], "answerIndex": 2, "explanation": "Predictable errors in the same direction add up across the economy." }
+      ]
+    },
+    {
+      "id": "lec-econ210-02",
+      "courseId": "econ210",
+      "weekId": "econ210-w02",
+      "chapterId": "econ210-w02-c02",
+      "title": "Adaptive vs Rational Expectations",
+      "termDay": 10,
+      "summary": "Adaptive expectations update forecasts from past errors; rational expectations use all available information. Behavioral evidence sits between the two.",
+      "transcript": "How do people forecast inflation? Under adaptive expectations, your forecast this year equals last year's forecast plus a fraction of last year's error. It's backward looking, which means systematic errors can persist when inflation is trending. Rational expectations, from Muth and later Lucas, says agents use all available information, including the policy rule, so they aren't systematically wrong. That's why the Lucas critique says you can't evaluate policy with relationships estimated under a different policy. Survey data suggests people are somewhere in between: forecasts are sticky and influenced by salient prices like gas and groceries. Problem set two is due a week from Tuesday, and we'll have a short quiz on expectations on Friday of week four.",
+      "notes": "## Summary\n**Adaptive** expectations learn from past errors; **rational** expectations use all available information.\n\n## Key points\n- Adaptive: `Eₜ = Eₜ₋₁ + λ(πₜ₋₁ − Eₜ₋₁)` — backward-looking, can err systematically.\n- Rational (Muth, Lucas): no systematic forecast errors given the information set.\n- **Lucas critique**: relationships estimated under one policy break when policy changes.\n- Survey evidence: forecasts are **sticky** and driven by **salient prices** (gas, groceries).\n\n## Mentioned deadlines\n- **Problem Set 2** due Tuesday.\n- **Quiz** on expectations next Monday.",
+      "keyTerms": [
+        { "term": "Adaptive expectations", "definition": "Forecasts updated by a fraction of the previous forecast error." },
+        { "term": "Rational expectations", "definition": "Forecasts that use all available information, with no systematic error." },
+        { "term": "Lucas critique", "definition": "Policy evaluation using historical relationships fails when policy changes behaviour." }
+      ],
+      "questions": [
+        { "id": "q-ec2-1", "question": "Adaptive expectations are best described as…", "options": ["Forward-looking", "Backward-looking", "Random", "Policy-invariant"], "answerIndex": 1, "explanation": "They extrapolate from past forecast errors." },
+        { "id": "q-ec2-2", "question": "The Lucas critique warns that…", "options": ["Surveys are unreliable", "Estimated relationships shift when policy changes", "Inflation is always monetary", "Adaptive expectations are rational"], "answerIndex": 1, "explanation": "Agents' behaviour — and so the estimated parameters — depend on the policy regime." },
+        { "id": "q-ec2-3", "question": "Survey data suggests household inflation forecasts are heavily influenced by…", "options": ["Central bank minutes", "Salient prices like gas and groceries", "Bond yields", "Exchange rates"], "answerIndex": 1, "explanation": "Frequently purchased, visible prices dominate perceptions." }
+      ]
+    },
+    {
+      "id": "lec-phil140-01",
+      "courseId": "phil140",
+      "weekId": "phil140-w01",
+      "chapterId": "phil140-w01-c01",
+      "title": "The Gettier Problem",
+      "termDay": 4,
+      "summary": "Gettier cases show justified true belief is not sufficient for knowledge, prompting responses such as no-false-lemmas and reliabilism.",
+      "transcript": "The classical analysis says knowledge is justified true belief. You know P if P is true, you believe P, and you're justified in believing it. In 1963 Edmund Gettier published a three page paper that broke this. In his cases someone has a justified belief that turns out true only by luck. Smith believes the man who will get the job has ten coins in his pocket, because he has good evidence Jones will get the job and Jones has ten coins. But Smith himself gets the job and, unknown to him, also has ten coins. His belief is justified and true, but it isn't knowledge. Responses include adding a no false lemmas condition, or reliabilism, where knowledge is true belief produced by a reliable process. Your first essay draft is due Monday of week five, around fifteen hundred words on a Gettier response.",
+      "notes": "## Summary\nGettier cases show **justified true belief (JTB)** is not sufficient for knowledge.\n\n## Key points\n- Classical analysis: knowledge = **justified + true + belief**.\n- **Gettier (1963)**: a justified belief that is true only by **luck** isn't knowledge.\n- Smith & the ten coins: justified inference from a false premise lands on a truth by accident.\n- Responses: **no false lemmas**, **reliabilism** (true belief from a reliable process), virtue epistemology.\n\n## Mentioned deadlines\n- **Essay draft** (~1,500 words on a Gettier response) due Monday of week 5.",
+      "keyTerms": [
+        { "term": "Justified true belief", "definition": "The classical tripartite analysis of knowledge." },
+        { "term": "Gettier case", "definition": "A justified true belief that is true by luck and so not knowledge." },
+        { "term": "Reliabilism", "definition": "Knowledge as true belief produced by a reliable cognitive process." },
+        { "term": "No false lemmas", "definition": "A proposed fourth condition: the justification must not rest on a falsehood." }
+      ],
+      "questions": [
+        { "id": "q-ph1-1", "question": "What did Gettier's 1963 paper challenge?", "options": ["Empiricism", "The JTB analysis of knowledge", "Skepticism", "Logical positivism"], "answerIndex": 1, "explanation": "He showed justified true belief can fall short of knowledge." },
+        { "id": "q-ph1-2", "question": "In a Gettier case, the belief is true because of…", "options": ["Perception", "Luck", "Testimony", "Deduction alone"], "answerIndex": 1, "explanation": "The truth of the belief is disconnected from its justification." },
+        { "id": "q-ph1-3", "question": "Reliabilism defines knowledge as…", "options": ["Certain belief", "True belief from a reliable process", "Belief with no false premises", "Any justified belief"], "answerIndex": 1, "explanation": "The process, not the believer's reasons, confers knowledge." }
       ]
     }
-  ],
-  "chatSessions": [],
-  "calendarEvents": [
-    { "id": "evt-01", "title": "CS301 Midterm Review", "date": "2024-10-15", "type": "exam", "sourceLectureId": "lec-cs301-02" }
-  ],
-  "financeTx": []
+  ]
 }

@@ -129,6 +129,30 @@
 * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; }
 
+/* Space reserved by the mobile tab bar (set on <html> only while it is rendered). */
+:root { --app-bottom: 0px; }
+@media (max-width: 639px) {
+  html[data-tabbar] { --app-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}
+
+/* Shimmer used by loading skeletons. */
+@keyframes bc-shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.bc-skeleton {
+  background: linear-gradient(90deg, var(--color-surface-container) 25%, var(--color-surface-container-lowest) 50%, var(--color-surface-container) 75%);
+  background-size: 200% 100%;
+  animation: bc-shimmer 1.6s ease-in-out infinite;
+  border-radius: 2px;
+}
+
+/* Thin, warm scrollbars only inside app panes that opt in. */
+.bc-scroll { scrollbar-width: thin; scrollbar-color: var(--color-outline-variant) transparent; }
+.bc-scroll::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
+.bc-scroll::-webkit-scrollbar-thumb { background: var(--color-outline-variant); border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-skeleton, .animate-ping, .animate-pulse { animation: none !important; }
+}
+
 body {
   background: var(--color-background);
   color: var(--color-on-surface);
@@ -137,16 +161,20 @@ body {
 
 /* Global keyboard-focus visibility. Buttons/links from ui.ts add their own
    focus-visible ring; this is the fallback for everything else (nav links,
-   sidebar items, plain inputs) so keyboard navigation is never invisible. */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--color-primary-container);
-  outline-offset: 2px;
-  border-radius: 2px;
+   sidebar items, plain inputs) so keyboard navigation is never invisible.
+   Kept in the base layer so component utilities (e.g. a composer that shows
+   focus on its container) can override it. */
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-primary-container);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 /* Skip link: hidden until focused, then jumps above everything else. */

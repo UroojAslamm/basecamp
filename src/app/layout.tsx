@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 import AuthInit from "@/components/basecamp/AuthInit";
-import { ToastProvider } from "@/components/basecamp/Toast";
+import { AppProviders } from "@/components/basecamp/AppProviders";
 import { Header } from "@/components/basecamp/Header";
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -22,13 +22,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <ToastProvider>
+        <AppProviders>
           <AuthInit />
           <Header />
           <div id="main-content" className="min-h-[calc(100vh-4rem)]">
             {children}
           </div>
-        </ToastProvider>
+        </AppProviders>
       </body>
     </html>
   );

@@ -1,24 +1,28 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const KEY = "basecamp:sidebarWidth";
 const DEFAULT = 320; // px
 const MIN = 240;
 const MAX = 420;
+const clamp = (n: number) => Math.min(MAX, Math.max(MIN, n));
 
+function read() {
+  if (typeof window === "undefined") return DEFAULT;
+  const n = parseInt(localStorage.getItem(KEY) ?? "", 10);
+  return isNaN(n) ? DEFAULT : clamp(n);
+}
+
+/** Left-panel width shared by Agent and Study (persisted, synced across tabs and hooks). */
 export function useSidebarWidth() {
-  const [width, setWidth] = useState(DEFAULT);
+  // Only rendered after hydration (pages are gated), so reading storage in the initializer is safe.
+  const [width, setWidth] = useState(read);
 
   useEffect(() => {
-    const saved = typeof window !== "undefined" ? localStorage.getItem(KEY) : null;
-    if (saved) {
-      const n = parseInt(saved, 10);
-      if (!isNaN(n)) setWidth(Math.min(MAX, Math.max(MIN, n)));
-    }
     const onStorage = (e: StorageEvent) => {
       if (e.key === KEY && e.newValue) {
         const n = parseInt(e.newValue, 10);
-        if (!isNaN(n)) setWidth(Math.min(MAX, Math.max(MIN, n)));
+        if (!isNaN(n)) setWidth(clamp(n));
       }
     };
     window.addEventListener("storage", onStorage);
@@ -26,11 +30,11 @@ export function useSidebarWidth() {
   }, []);
 
   const setAndPersist = useCallback((v: number) => {
-    const clamped = Math.min(MAX, Math.max(MIN, v));
+    const clamped = clamp(v);
     setWidth(clamped);
     localStorage.setItem(KEY, String(clamped));
     // notify other hooks in same tab
-    window.dispatchEvent(new StorageEvent("storage", { key: KEY, newValue: String(clamped) } as any));
+    window.dispatchEvent(new StorageEvent("storage", { key: KEY, newValue: String(clamped) }));
   }, []);
 
   return { width, setWidth: setAndPersist, min: MIN, max: MAX } as const;

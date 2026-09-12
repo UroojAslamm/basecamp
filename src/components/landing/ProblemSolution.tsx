@@ -396,17 +396,17 @@ export function ProblemSolution() {
                 Problem &amp; Solution
               </p>
               <h1 id="ps-heading" className="lp-hero-reveal font-display text-display-mobile text-secondary lg:text-display">
-                Four apps that never talk. <span className="text-primary-container">One agent that does.</span>
+                Three apps that never talk. <span className="text-primary-container">One agent that does.</span>
               </h1>
               <p className="ps-hero-fade lp-hero-reveal max-w-[50ch] font-body-lg text-body-lg text-on-surface-variant">
-                A semester lives in a notes app, a syllabus PDF, a calendar and a budget sheet. The student is the only thing connecting them. Here’s what we found, and what we built.
+                A semester lives in a notes app, a calendar and a budget sheet. The student is the only thing connecting them. Here’s what we found, and what we built.
               </p>
 
               {/* Before → after readout, scrubbed with the 3D convergence */}
               <div className="ps-hero-fade lp-hero-reveal grid grid-cols-[auto_1fr_auto] items-center gap-space-md border-t border-border pt-space-lg">
                 <div className="ps-state-a flex flex-col gap-space-xs">
                   <span className={`text-foreground-muted ${kicker}`}>Before</span>
-                  <span className="lp-tnum font-headline-sm text-headline-sm text-secondary">4 apps</span>
+                  <span className="lp-tnum font-headline-sm text-headline-sm text-secondary">3 apps</span>
                   <span className="font-label-md text-label-md text-foreground-muted">0 connections</span>
                 </div>
                 <span aria-hidden className="relative h-px bg-border">
@@ -507,7 +507,7 @@ export function ProblemSolution() {
                 This isn’t a hunch. It shows up in the data.
               </h2>
               <p className="col-span-4 max-w-[62ch] font-body-md text-body-md text-inverse-on-surface/75 md:col-span-8 lg:col-span-9 lg:col-start-4">
-                We started from published research on how people handle money stress and constant switching, then mapped a typical student week across notes, syllabus, calendar and budget to find where the seams were. Three numbers kept coming back.
+                We started from published research on how people handle money stress and constant switching, then mapped a typical student week across notes, calendar and budget to find where the seams were. Three numbers kept coming back.
               </p>
             </div>
 
@@ -537,7 +537,7 @@ export function ProblemSolution() {
                 </div>
                 <ul className="flex flex-wrap gap-space-lg font-label-md text-label-md text-inverse-on-surface/80">
                   <li className="flex items-center gap-space-sm">
-                    <span aria-hidden className="h-px w-6 bg-inverse-on-surface/60" /> Four separate apps
+                    <span aria-hidden className="h-px w-6 bg-inverse-on-surface/60" /> Three separate apps
                   </li>
                   <li className="flex items-center gap-space-sm">
                     <span aria-hidden className="h-0.5 w-6 bg-inverse-primary" /> One agent

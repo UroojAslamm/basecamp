@@ -102,8 +102,10 @@ const fragment = /* glsl */ `
   }
 `;
 
-function buildPointData() {
-  const COUNTS = { core: 1800, cluster: 650, dust: 1300, ring: 900, packets: 90 };
+function buildPointData(density = 1) {
+  // density < 1 thins the cloud for small in-app placements (ambient dust thins fastest).
+  const n = (v: number, f = density) => Math.max(3, Math.round(v * f));
+  const COUNTS = { core: n(1800), cluster: n(650), dust: n(1300, density * density), ring: n(900), packets: n(90) };
   const total = COUNTS.core + COUNTS.cluster * 3 + COUNTS.dust + COUNTS.ring + COUNTS.packets;
   const position = new Float32Array(total * 3);
   const color = new Float32Array(total * 3);
@@ -165,14 +167,20 @@ function buildPointData() {
   return { position, color, data };
 }
 
-// Built once at module load — this chunk is client-only (next/dynamic, ssr:false).
-const POINTS = buildPointData();
-const LINE_POSITIONS = new Float32Array(18);
+// Built once per density (the landing only ever uses 1) — this chunk is client-only (next/dynamic, ssr:false).
+const POINT_CACHE = new Map<number, ReturnType<typeof buildPointData>>();
+function pointsFor(density: number) {
+  let p = POINT_CACHE.get(density);
+  if (!p) POINT_CACHE.set(density, (p = buildPointData(density)));
+  return p;
+}
 
 type PointsObj = THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
 type LinesObj = THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>;
 
-function Scene({ progress }: { progress: RefObject<number> }) {
+function Scene({ progress, offset, density }: { progress: RefObject<number>; offset: number; density: number }) {
+  const POINTS = useMemo(() => pointsFor(density), [density]);
+  const LINE_POSITIONS = useMemo(() => new Float32Array(18), []);
   const group = useRef<THREE.Group>(null);
   const points = useRef<PointsObj>(null);
   const lines = useRef<LinesObj>(null);
@@ -213,7 +221,7 @@ function Scene({ progress }: { progress: RefObject<number> }) {
     g.rotation.y += (mouse.current.x * 0.35 - g.rotation.y) * Math.min(1, dt * 2.5);
     g.rotation.x += (mouse.current.y * 0.18 - g.rotation.x) * Math.min(1, dt * 2.5);
     // Sit right of the headline on wide screens; drift toward centre as it converges.
-    const targetX = viewport.width * 0.25 * (1 - converge * 0.4);
+    const targetX = viewport.width * offset * (1 - converge * 0.4);
     g.position.x += (targetX - g.position.x) * Math.min(1, dt * 3);
 
     // Routing lines core → specialist, mirroring the shader's orbit
@@ -247,7 +255,8 @@ function Scene({ progress }: { progress: RefObject<number> }) {
     </group>
   );
 }
-export default function HeroCanvas({ progress, active }: { progress: RefObject<number>; active: boolean }) {
+/** `offset`: horizontal position as a fraction of viewport width (landing hero sits right of the headline). */
+export default function HeroCanvas({ progress, active, offset = 0.25, density = 1 }: { progress: RefObject<number>; active: boolean; offset?: number; density?: number }) {
   // Upper DPR bound; [1, max] also clamps to the device, so 1× screens never oversample.
   const [maxDpr, setMaxDpr] = useState(1.5);
   return (
@@ -260,7 +269,7 @@ export default function HeroCanvas({ progress, active }: { progress: RefObject<n
       aria-hidden
     >
       <PerformanceMonitor onDecline={() => setMaxDpr(1)} onIncline={() => setMaxDpr(1.5)} flipflops={3} onFallback={() => setMaxDpr(1)} />
-      <Scene progress={progress} />
+      <Scene progress={progress} offset={offset} density={density} />
     </Canvas>
   );
 }
