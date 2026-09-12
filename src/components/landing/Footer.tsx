@@ -17,6 +17,8 @@ const PAGE = [
   { label: "Built on", target: "#built-on" },
 ];
 
+const COMPANY = [{ label: "Problem & Solution", href: "/problem-solution" }];
+
 const link = "font-body-sm text-body-sm text-on-surface-variant transition-colors hover:text-primary";
 
 export function Footer() {
@@ -53,6 +55,11 @@ export function Footer() {
             >
               {l.label}
             </a>
+          ))}
+          {COMPANY.map((l) => (
+            <Link key={l.href} href={l.href} className={link}>
+              {l.label}
+            </Link>
           ))}
         </nav>
 

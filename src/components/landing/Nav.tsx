@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { ScrollTrigger, useGSAP, scrollToTarget } from "./motion";
 import { Magnetic } from "./Magnetic";
@@ -14,6 +15,8 @@ const LINKS = [
 
 export function Nav() {
   const ref = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const onLanding = pathname === "/";
 
   // Transparent over the hero, parchment + hairline once the page moves. Not motion — runs in every mode.
   useGSAP(() => {
@@ -36,20 +39,40 @@ export function Nav() {
         </Link>
 
         <ul className="hidden items-center gap-space-xl md:flex">
-          {LINKS.map((l) => (
-            <li key={l.target}>
-              <a
-                href={l.target}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToTarget(l.target);
-                }}
-                className="relative font-label-lg text-label-lg text-secondary transition-colors hover:text-primary after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-primary-container after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
+          {LINKS.map((l) =>
+            onLanding ? (
+              <li key={l.target}>
+                <a
+                  href={l.target}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToTarget(l.target);
+                  }}
+                  className="relative font-label-lg text-label-lg text-secondary transition-colors hover:text-primary after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-primary-container after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ) : (
+              <li key={l.target}>
+                <Link
+                  href={`/${l.target}`}
+                  className="relative font-label-lg text-label-lg text-secondary transition-colors hover:text-primary after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-primary-container after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            )
+          )}
+          <li>
+            <Link
+              href="/problem-solution"
+              aria-current={pathname === "/problem-solution" ? "page" : undefined}
+              className="relative font-label-lg text-label-lg text-secondary transition-colors hover:text-primary after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-primary-container after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100 aria-[current=page]:text-primary"
+            >
+              Problem &amp; Solution
+            </Link>
+          </li>
         </ul>
 
         <div className="flex items-center gap-space-md">

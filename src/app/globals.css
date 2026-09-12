@@ -134,3 +134,35 @@ body {
   color: var(--color-on-surface);
   overscroll-behavior: none;
 }
+
+/* Global keyboard-focus visibility. Buttons/links from ui.ts add their own
+   focus-visible ring; this is the fallback for everything else (nav links,
+   sidebar items, plain inputs) so keyboard navigation is never invisible. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-primary-container);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Skip link: hidden until focused, then jumps above everything else. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 100;
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  padding: 0.5rem 1rem;
+  border-radius: 2px;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 1rem;
+}

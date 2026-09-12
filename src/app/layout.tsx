@@ -18,7 +18,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
       </head>
-      <body className="min-h-full bg-background font-body-md text-on-surface antialiased"><ToastProvider><AuthInit /><Header /><div className="min-h-[calc(100vh-4rem)]">{children}</div></ToastProvider></body>
+      <body className="min-h-full bg-background font-body-md text-on-surface antialiased">
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+        <ToastProvider>
+          <AuthInit />
+          <Header />
+          <div id="main-content" className="min-h-[calc(100vh-4rem)]">
+            {children}
+          </div>
+        </ToastProvider>
+      </body>
     </html>
   );
 }
