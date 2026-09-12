@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { addTransaction, deleteTransaction, type FinanceTx } from "@/lib/db";
+import { DatePicker } from "@/components/basecamp/DatePicker";
 import { useDB } from "@/lib/useDB";
 import { useToast } from "@/components/basecamp/Toast";
 
@@ -176,7 +177,7 @@ export default function FinanceClient() {
             </div>
             <div>
               <label className="font-label-kicker text-label-kicker uppercase text-foreground-muted block mb-1.5">Date</label>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full bg-surface-container-low text-secondary font-tabular-counter text-body-sm py-2.5 px-3 rounded-[2px] focus:outline-none" />
+              <DatePicker value={date} onChange={setDate} />
             </div>
           </div>
           <div>

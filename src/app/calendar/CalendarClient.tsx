@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
 import { createEvent, updateEvent, deleteEvent, type CalendarEvent } from "@/lib/db";
+import { DatePicker } from "@/components/basecamp/DatePicker";
 
 function Portal({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
@@ -215,10 +216,10 @@ export default function CalendarClient({ initialEditId }: { initialEditId?: stri
                   Title
                   <input value={draft.title} onChange={(ev) => setDraft({ ...draft, title: ev.target.value })} className="border border-border rounded-[2px] px-3 py-2 bg-transparent" />
                 </label>
-                <label className="flex flex-col gap-1 font-body-sm text-body-sm text-secondary">
-                  Date
-                  <input type="date" value={draft.date} onChange={(ev) => setDraft({ ...draft, date: ev.target.value })} className="border border-border rounded-[2px] px-3 py-2 bg-transparent" />
-                </label>
+            <label className="flex flex-col gap-1 font-body-sm text-body-sm text-secondary">
+              Date
+              <DatePicker value={draft.date} onChange={(v) => setDraft({ ...draft, date: v })} />
+            </label>
                 <label className="flex flex-col gap-1 font-body-sm text-body-sm text-secondary">
                   Type
                   <select value={draft.type} onChange={(ev) => setDraft({ ...draft, type: ev.target.value })} className="border border-border rounded-[2px] px-3 py-2 bg-transparent">
