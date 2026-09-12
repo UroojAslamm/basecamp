@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { Sidebar } from "@/components/basecamp/Sidebar";
 import { Header } from "@/components/basecamp/Header";
 const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
@@ -531,7 +532,78 @@ const innerHtml = `<div class="flex flex-col w-full gap-space-lg">
   })();
 </script>`;
 
-export default function Page(){return (<>
+export default function Page(){
+  useEffect(()=>{
+    // same logic as <script> but executed via React
+    const toggleBtn=document.getElementById('toggle-proactive');
+    const toggleKnob=document.getElementById('toggle-proactive-knob');
+    let isActive=true;
+    if(toggleBtn && toggleKnob){
+      toggleBtn.addEventListener('click', ()=>{
+        isActive=!isActive; toggleBtn.setAttribute('aria-pressed', String(isActive));
+        if(isActive){ toggleBtn.classList.remove('bg-surface-variant'); toggleBtn.classList.add('bg-primary'); toggleKnob.classList.remove('translate-x-0.5'); toggleKnob.classList.add('translate-x-4.5'); }
+        else { toggleBtn.classList.remove('bg-primary'); toggleBtn.classList.add('bg-surface-variant'); toggleKnob.classList.remove('translate-x-4.5'); toggleKnob.classList.add('translate-x-0.5'); }
+      });
+    }
+    const banner=document.getElementById('ai-notice-banner');
+    const dismissBtn=document.getElementById('banner-dismiss-btn');
+    const confirmBtn=document.getElementById('banner-confirm-btn');
+    if(dismissBtn && banner) dismissBtn.addEventListener('click', ()=>{ banner.style.opacity='0'; banner.style.transform='translateY(-8px)'; setTimeout(()=>banner.style.display='none',300); });
+    if(confirmBtn && banner){
+      confirmBtn.addEventListener('click', ()=>{
+        const alarms=JSON.parse(localStorage.getItem('basecamp:alarms')||'[]');
+        const now=new Date(); const alarmDate=new Date(now); alarmDate.setDate(now.getDate()+1); alarmDate.setHours(7,15,0,0);
+        const alarm={id:'alarm-'+Date.now(), title:'Wake-up: Econometrics Midterm Exam', time:'07:15 AM', date: alarmDate.toISOString().slice(0,10), active:true, createdAt:new Date().toISOString(), timestamp: alarmDate.getTime()};
+        if(!alarms.find((a:any)=>a.title===alarm.title && a.date===alarm.date)){ alarms.push(alarm); localStorage.setItem('basecamp:alarms', JSON.stringify(alarms)); window.dispatchEvent(new CustomEvent('basecamp:alarms-updated')); }
+        if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+        try{ const ctx=new (window.AudioContext||(window as any).webkitAudioContext)(); const o=ctx.createOscillator(); o.frequency.value=880; o.connect(ctx.destination); o.start(); setTimeout(()=>o.stop(),250);}catch{}
+        confirmBtn.innerHTML='<span class="material-symbols-outlined text-[16px]">check</span><span>Alarm Set for 07:15 AM</span>';
+        confirmBtn.classList.remove('bg-primary-container','hover:bg-primary'); confirmBtn.classList.add('bg-[#72291A]','text-surface-container-lowest');
+        const toast=document.createElement('div'); toast.textContent='⏰ Alarm set for '+alarm.date+' at 07:15 AM — will ring in-app'; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999;font-size:13px'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),4000);
+        setTimeout(()=>{ banner.style.opacity='0'; banner.style.transform='translateY(-8px)'; setTimeout(()=>banner.style.display='none',300); },1200);
+      });
+    }
+    const addBtn=document.getElementById('btn-add-event');
+    const addModal=document.getElementById('add-event-modal');
+    const addTitle=document.getElementById('add-event-title') as HTMLInputElement;
+    const addDate=document.getElementById('add-event-date') as HTMLInputElement;
+    const addErr=document.getElementById('add-event-error');
+    const addCancel=document.getElementById('add-event-cancel');
+    const addSave=document.getElementById('add-event-save');
+    function openAdd(){ addErr?.classList.add('hidden'); if(addTitle) addTitle.value=''; if(addDate) addDate.value=new Date().toISOString().slice(0,10); addModal?.classList.remove('hidden'); addModal?.classList.add('flex'); addTitle?.focus(); }
+    function closeAdd(){ addModal?.classList.add('hidden'); addModal?.classList.remove('flex'); }
+    addBtn?.addEventListener('click', openAdd);
+    addCancel?.addEventListener('click', closeAdd);
+    addModal?.addEventListener('click', (e)=>{ if(e.target===addModal) closeAdd(); });
+    addSave?.addEventListener('click', ()=>{
+      const title=addTitle.value.trim(); const date=addDate.value;
+      if(!title){ if(addErr){ addErr.textContent='Event name required'; addErr.classList.remove('hidden'); } return; }
+      if(!date){ if(addErr){ addErr.textContent='Date required'; addErr.classList.remove('hidden'); } return; }
+      const db=JSON.parse(localStorage.getItem('basecamp:db')||'null'); const ev={id:'evt-'+Date.now(), title, date, type:'event'};
+      if(db){ db.calendarEvents=db.calendarEvents||[]; db.calendarEvents.push(ev); localStorage.setItem('basecamp:db', JSON.stringify(db)); }
+      closeAdd(); const toast=document.createElement('div'); toast.textContent='✓ Event "'+title+'" added for '+date; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999;font-size:13px'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),3000); setTimeout(()=>location.reload(),600);
+    });
+    // 3-dots menu
+    const cards=document.querySelectorAll('.group.relative');
+    cards.forEach((card, idx)=>{
+      const btn=card.querySelector('button[title="Event details"]') as HTMLElement; if(!btn) return;
+      const titleEl=card.querySelector('h3'); const title=titleEl? titleEl.textContent!.trim() : 'Event '+(idx+1);
+      const menu=document.createElement('div'); menu.className='event-menu hidden absolute right-0 top-10 bg-white border border-border rounded-md shadow-lg py-1 w-48 z-20';
+      menu.innerHTML='<button data-act="edit" class="w-full text-left px-3 py-1.5 text-sm hover:bg-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">edit</span>Edit</button><button data-act="delete" class="w-full text-left px-3 py-1.5 text-sm hover:bg-surface-variant text-red-600 flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">delete</span>Delete</button><div class="relative"><button data-act="postpone" class="w-full text-left px-3 py-1.5 text-sm hover:bg-surface-variant flex items-center justify-between gap-2"><span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">schedule</span>Postpone</span><span class="material-symbols-outlined text-[14px]">chevron_right</span></button><div class="postpone-sub hidden absolute right-full top-0 mr-1 bg-white border border-border rounded-md shadow-lg p-3 w-56"><p class="text-xs font-semibold text-secondary mb-2">Postpone to</p><input type="date" class="postpone-date w-full border border-border rounded px-2 py-1.5 text-sm mb-2"><div class="flex gap-2"><button class="postpone-cancel flex-1 py-1.5 text-xs bg-surface-variant rounded">Cancel</button><button class="postpone-confirm flex-1 py-1.5 text-xs bg-primary-container text-white rounded">Confirm</button></div></div></div>';
+      const wrap=document.createElement('div'); (wrap as HTMLElement).style.position='relative'; btn.parentNode!.insertBefore(wrap, btn); wrap.appendChild(btn); wrap.appendChild(menu);
+      btn.addEventListener('click', (e)=>{ e.stopPropagation(); document.querySelectorAll('.event-menu').forEach(m=>{ if(m!==menu) m.classList.add('hidden'); }); menu.classList.toggle('hidden'); });
+      menu.querySelector('[data-act="edit"]')!.addEventListener('click', ()=>{ menu.classList.add('hidden'); const n=prompt('Edit event name:', title); if(n===null) return; if(!n.trim()){ alert('Name cannot be empty'); return; } if(titleEl) titleEl.textContent=n.trim(); const toast=document.createElement('div'); toast.textContent='✓ Renamed to "'+n.trim()+'"'; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:10px 14px;border-radius:8px;z-index:9999;font-size:13px'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),2500); });
+      menu.querySelector('[data-act="delete"]')!.addEventListener('click', ()=>{ if(!confirm('Delete "'+title+'"?')) return; (card as HTMLElement).style.opacity='0'; setTimeout(()=>(card as HTMLElement).remove(),300); });
+      const postSub=menu.querySelector('.postpone-sub') as HTMLElement; const postDate=menu.querySelector('.postpone-date') as HTMLInputElement; const postConfirm=menu.querySelector('.postpone-confirm') as HTMLElement; const postCancel=menu.querySelector('.postpone-cancel') as HTMLElement;
+      menu.querySelector('[data-act="postpone"]')!.addEventListener('click', (e)=>{ e.stopPropagation(); postDate.value=new Date(Date.now()+86400000).toISOString().slice(0,10); postSub.classList.toggle('hidden'); });
+      postCancel.addEventListener('click', (e)=>{ e.stopPropagation(); postSub.classList.add('hidden'); });
+      postConfirm.addEventListener('click', (e)=>{ e.stopPropagation(); const d=postDate.value; if(!d){ alert('Pick a date'); return; } postSub.classList.add('hidden'); menu.classList.add('hidden'); const dt=new Date(d); const pill=card.querySelector('.font-headline-sm'); if(pill) pill.textContent=String(dt.getDate()).padStart(2,'0'); const toast=document.createElement('div'); toast.textContent='⏰ Postponed "'+title+'" to '+d; toast.style.cssText='position:fixed;bottom:20px;right:20px;background:#72291A;color:#fff;padding:10px 14px;border-radius:8px;z-index:9999;font-size:13px'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),2500); });
+    });
+    document.addEventListener('click', ()=> document.querySelectorAll('.event-menu').forEach(m=>m.classList.add('hidden')));
+    const syncBtn=document.getElementById('btn-google-sync'); const syncModal=document.getElementById('google-sync-modal'); const syncClose=document.getElementById('google-sync-modal-close');
+    if(syncBtn && syncModal){ syncBtn.addEventListener('click', ()=>{ syncModal.classList.remove('hidden'); syncModal.classList.add('flex'); }); syncClose?.addEventListener('click', ()=>{ syncModal.classList.add('hidden'); syncModal.classList.remove('flex'); }); syncModal.addEventListener('click', (e)=>{ if(e.target===syncModal){ syncModal.classList.add('hidden'); syncModal.classList.remove('flex'); } }); }
+  },[]);
+  return (<>
   <Sidebar active="calendar" />
   <div className="pl-[220px] flex flex-col min-h-screen">
     <Header />
@@ -539,4 +611,5 @@ export default function Page(){return (<>
       <div suppressHydrationWarning className="flex flex-col w-full" dangerouslySetInnerHTML={{__html: innerHtml}} />
     </main>
   </div>
-</>);}
+</>);
+}
