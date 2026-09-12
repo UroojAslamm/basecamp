@@ -1,0 +1,67 @@
+/* Landing-route only. Imported by Landing.tsx so none of this reaches the app shell. */
+
+/* Hero copy is hidden until GSAP reveals it — only when motion is allowed, so
+   reduced-motion users (and the <noscript> override) see it immediately. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-hero-reveal {
+    visibility: hidden;
+  }
+}
+
+/* Ambient tinted shadow from design.md → Elevation & Depth */
+.lp-shadow {
+  box-shadow: 0 4px 16px -2px rgba(46, 82, 102, 0.08), 0 2px 4px -1px rgba(46, 82, 102, 0.04);
+}
+
+.lp-tnum {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scroll cue */
+@keyframes lp-cue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.lp-cue {
+  animation: lp-cue 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Record waveform (How it works, step 01) */
+@keyframes lp-wave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.lp-wave > span {
+  transform-origin: center;
+  animation: lp-wave 1.6s ease-in-out infinite;
+}
+
+/* Mobile / fallback hero orbit — CSS-only stand-in for the WebGL scene */
+@keyframes lp-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes lp-counter-orbit {
+  to { transform: rotate(-360deg); }
+}
+.lp-orbit {
+  transform-origin: 50% 50%;
+  transform-box: view-box;
+  animation: lp-orbit 60s linear infinite;
+}
+.lp-orbit-label {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lp-counter-orbit 60s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-cue,
+  .lp-wave > span,
+  .lp-orbit,
+  .lp-orbit-label {
+    animation: none;
+  }
+}

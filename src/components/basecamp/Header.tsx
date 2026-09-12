@@ -17,7 +17,8 @@ export function Header() {
   const { db } = useDB();
   const user = db.user;
   const pathname = usePathname() ?? "";
-  const isHome = pathname === "/";
+  // Landing and login bring their own chrome.
+  const isMarketing = pathname === "/" || pathname.startsWith("/login");
   // Desktop: show text+icon on all 4; mobile: icon-only inactive. Hook keeps highlight smooth on resize.
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
@@ -28,6 +29,8 @@ export function Header() {
     return () => m.removeEventListener("change", on);
   }, []);
 
+  if (isMarketing) return null;
+
   return (
     <header className="sticky top-0 h-16 bg-surface/90 backdrop-blur-md border-b border-border z-40 flex items-center justify-between px-gutter shrink-0">
       <Link href="/" className="font-headline-sm text-headline-sm text-secondary tracking-tight shrink-0">
@@ -35,7 +38,6 @@ export function Header() {
       </Link>
 
       {/* Centre: background highlight slides left↔right — navbar itself stays fixed */}
-      {!isHome && (
         <nav
           aria-label="Primary"
           className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 p-1 rounded-[2px] bg-surface-container border border-border shadow-sm"
@@ -91,7 +93,6 @@ export function Header() {
             );
           })}
         </nav>
-      )}
 
       <div className="flex items-center gap-space-md shrink-0">
         <button
