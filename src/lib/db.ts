@@ -12,12 +12,16 @@ export type DB = {
   lectures: Lecture[];
   chatSessions: { id: string; title: string; messages: { role: string; content: string }[] }[];
   calendarEvents: CalendarEvent[];
-  financeTx: { id: string; amount: number; type: string; date: string }[];
+  financeTx: { id: string; amount: number; type: string; date: string; category?: string; description?: string }[];
 };
+export type FinanceTx = DB["financeTx"][number];
 
 const KEY = "basecamp:db";
 
 function clone<T>(v: T): T { return JSON.parse(JSON.stringify(v)); }
+
+/** Raw seed data, ignoring localStorage — used for the SSR-matching first client render. */
+export function getSeedDB(): DB { return clone(seed as unknown as DB); }
 
 export function getDB(): DB {
   if (typeof window === "undefined") return clone(seed as unknown as DB);
@@ -63,6 +67,26 @@ export function upsertLecture(lec: Lecture): void {
 export function createEvent(e: CalendarEvent): void {
   const db = getDB();
   db.calendarEvents.push(e);
+  saveDB(db);
+}
+export function updateEvent(id: string, patch: Partial<CalendarEvent>): void {
+  const db = getDB();
+  const idx = db.calendarEvents.findIndex(e => e.id === id);
+  if (idx >= 0) { db.calendarEvents[idx] = { ...db.calendarEvents[idx], ...patch }; saveDB(db); }
+}
+export function deleteEvent(id: string): void {
+  const db = getDB();
+  db.calendarEvents = db.calendarEvents.filter(e => e.id !== id);
+  saveDB(db);
+}
+export function addTransaction(tx: FinanceTx): void {
+  const db = getDB();
+  db.financeTx.push(tx);
+  saveDB(db);
+}
+export function deleteTransaction(id: string): void {
+  const db = getDB();
+  db.financeTx = db.financeTx.filter((t) => t.id !== id);
   saveDB(db);
 }
 export function searchNotes(query: string): Lecture[] {

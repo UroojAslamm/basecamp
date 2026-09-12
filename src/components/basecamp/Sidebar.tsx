@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useDB } from "@/lib/useDB";
 
 export function Sidebar({ active = "study" }: { active?: string }) {
+  const { db } = useDB();
+  const sessions = db.chatSessions ?? [];
   const nav = [
     { id: "agent", label: "Agent", icon: "chat", href: "/agent" },
     { id: "finance", label: "Finance", icon: "pie_chart", href: "/finance" },
@@ -40,25 +45,22 @@ export function Sidebar({ active = "study" }: { active?: string }) {
         <div className="flex-1 flex flex-col px-space-sm overflow-hidden">
           <div className="flex items-center justify-between px-space-sm mb-space-xs">
             <span className="font-label-kicker text-label-kicker uppercase text-foreground-muted">Recents</span>
-            <span className="font-tabular-counter text-tabular-counter text-foreground-muted">4 sessions</span>
+            <span className="font-tabular-counter text-tabular-counter text-foreground-muted">{sessions.length} session{sessions.length === 1 ? "" : "s"}</span>
           </div>
           <div className="flex-1 overflow-y-auto flex flex-col gap-1 pr-1">
-            <a className="p-space-xs px-space-sm rounded hover:bg-surface-variant/70 transition-colors group flex flex-col gap-0.5" href="#">
-              <span className="font-body-sm text-body-sm text-secondary truncate group-hover:text-primary transition-colors">Q3 Budget Synthesis</span>
-              <span className="font-tabular-counter text-tabular-counter text-foreground-muted">2h ago</span>
-            </a>
-            <a className="p-space-xs px-space-sm rounded hover:bg-surface-variant/70 transition-colors group flex flex-col gap-0.5" href="#">
-              <span className="font-body-sm text-body-sm text-secondary truncate group-hover:text-primary transition-colors">Calculus II Prep</span>
-              <span className="font-tabular-counter text-tabular-counter text-foreground-muted">Yesterday</span>
-            </a>
-            <a className="p-space-xs px-space-sm rounded hover:bg-surface-variant/70 transition-colors group flex flex-col gap-0.5" href="#">
-              <span className="font-body-sm text-body-sm text-secondary truncate group-hover:text-primary transition-colors">Tax Prep &amp; Deductions</span>
-              <span className="font-tabular-counter text-tabular-counter text-foreground-muted">3d ago</span>
-            </a>
-            <a className="p-space-xs px-space-sm rounded hover:bg-surface-variant/70 transition-colors group flex flex-col gap-0.5" href="#">
-              <span className="font-body-sm text-body-sm text-secondary truncate group-hover:text-primary transition-colors">Philosophy Thesis Outline</span>
-              <span className="font-tabular-counter text-tabular-counter text-foreground-muted">Oct 12</span>
-            </a>
+            {sessions.length === 0 ? (
+              <span className="px-space-sm py-2 font-body-sm text-body-sm text-foreground-muted">No sessions yet</span>
+            ) : (
+              sessions.map((s) => (
+                <Link
+                  key={s.id}
+                  href={`/agent?session=${s.id}`}
+                  className="p-space-xs px-space-sm rounded hover:bg-surface-variant/70 transition-colors group flex flex-col gap-0.5"
+                >
+                  <span className="font-body-sm text-body-sm text-secondary truncate group-hover:text-primary transition-colors">{s.title}</span>
+                </Link>
+              ))
+            )}
           </div>
         </div>
         <div className="p-space-sm border-t border-border bg-surface-container-high/80">

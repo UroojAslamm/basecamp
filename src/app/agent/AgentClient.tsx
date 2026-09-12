@@ -1,51 +1,201 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { chat, fakeStream } from "@/lib/gemini";
 import { toolDeclarations, executeTool } from "@/lib/tools";
-type Msg = { role:"user"|"model"; text:string };
-export default function AgentClient(){
-  const [msgs,setMsgs]=useState<Msg[]>([{role:"model",text:"Hi Julian — ask about calendar, notes, or finance. I can call tools."}]);
-  const [input,setInput]=useState("");
-  const [busy,setBusy]=useState(false);
-  const send=async()=>{
-    if(!input.trim()||busy) return;
-    const user:Msg={role:"user",text:input}; setMsgs(m=>[...m,user]); setInput(""); setBusy(true);
-    try{
-      const {text,functionCalls}=await chat([...msgs,user].map(m=>({role:m.role,text:m.text})),{tools: toolDeclarations as any});
-      let final=text;
-      if(functionCalls.length){
-        const results=[] as string[];
-        for(const fc of functionCalls){ const r=await executeTool(fc.name,fc.args); results.push(`${fc.name}: ${JSON.stringify(r).slice(0,300)}`); }
-        const follow=await chat([...msgs,user,{role:"model",text:`Tool outputs:\n${results.join("\n")}` } as any].map(m=>({role:m.role as any,text:m.text})),{});
+import { useDB } from "@/lib/useDB";
+
+type Msg = { role: "user" | "model"; text: string };
+
+const SUGGESTIONS = ["When is my test?", "Search notes for Raft", "What's my finance surplus this month?"];
+
+export default function AgentClient() {
+  const { db } = useDB();
+  const [msgs, setMsgs] = useState<Msg[]>([
+    { role: "model", text: "Hi Julian — ask about calendar, notes, or finance. I can call tools." },
+  ]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const send = async (text?: string) => {
+    const value = text ?? input;
+    if (!value.trim() || busy) return;
+    const user: Msg = { role: "user", text: value };
+    setMsgs((m) => [...m, user]);
+    setInput("");
+    setBusy(true);
+    try {
+      const { text: replyText, functionCalls } = await chat(
+        [...msgs, user].map((m) => ({ role: m.role, text: m.text })),
+        { tools: toolDeclarations as any }
+      );
+      let final = replyText;
+      if (functionCalls.length) {
+        const results: string[] = [];
+        for (const fc of functionCalls) {
+          const r = await executeTool(fc.name, fc.args);
+          results.push(`${fc.name}: ${JSON.stringify(r).slice(0, 300)}`);
+        }
+        const follow = await chat(
+          [...msgs, user, { role: "model", text: `Tool outputs:\n${results.join("\n")}` } as any].map((m) => ({
+            role: m.role as any,
+            text: m.text,
+          })),
+          {}
+        );
         final = follow.text || final;
       }
-      let streamed=""; setMsgs(m=>[...m,{role:"model",text:""}]);
-      fakeStream(final, (c)=> setMsgs(m=>{ const copy=[...m]; copy[copy.length-1]={role:"model",text:c}; return copy; }));
-      await new Promise(r=>setTimeout(r, final.length*14+50));
-    }catch(e:any){ setMsgs(m=>[...m,{role:"model",text:`Error: ${e.message}`}]) } finally{ setBusy(false)}
+      setMsgs((m) => [...m, { role: "model", text: "" }]);
+      fakeStream(final, (c) =>
+        setMsgs((m) => {
+          const copy = [...m];
+          copy[copy.length - 1] = { role: "model", text: c };
+          return copy;
+        })
+      );
+      await new Promise((r) => setTimeout(r, final.length * 14 + 50));
+    } catch (e: any) {
+      setMsgs((m) => [...m, { role: "model", text: `Error: ${e.message}` }]);
+    } finally {
+      setBusy(false);
+    }
   };
-  return <div className="grid grid-cols-12 gap-gutter items-start">
-    <div className="col-span-3 hidden lg:flex flex-col gap-space-md">
-      <button className="w-full flex items-center justify-center gap-2 bg-primary-container text-white py-2.5 rounded shadow-sm"> <span className="material-symbols-outlined text-[18px]">add</span> New Inquiry</button>
-      <div className="bg-surface-container-lowest rounded-lg p-4 shadow-sm text-sm text-foreground-muted">Recent Dialogues<br/><span className="text-secondary">• Tax, Study, Calendar</span></div>
-    </div>
-    <div className="col-span-12 lg:col-span-9 flex flex-col bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
-      <div className="px-6 py-4 bg-surface-container-low border-b border-border"><h2 className="font-headline-sm text-secondary">Autonomous Agent</h2><p className="text-xs text-foreground-muted">Active Session • Tool-aware via Gemini</p></div>
-      <div className="p-6 flex flex-col gap-4 overflow-auto max-h-[60vh]">
-        {msgs.map((m,i)=> m.role==="user" ? (
-          <div key={i} className="flex flex-col items-end ml-12"><div className="bg-primary-container text-white px-5 py-3 rounded-2xl rounded-tr-sm max-w-2xl text-sm">{m.text}</div></div>
-        ):(
-          <div key={i} className="flex gap-3 max-w-3xl"><div className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[16px]">smart_toy</span></div><div className="bg-surface-container-low rounded-2xl rounded-tl-sm p-4 text-sm whitespace-pre-wrap">{m.text}</div></div>
-        ))}
-        {busy && <span className="text-sm text-foreground-muted">Thinking…</span>}
-      </div>
-      <div className="p-4 bg-surface-container-low/70 border-t border-border flex flex-col gap-2">
-        <div className="bg-white rounded-lg p-2 flex flex-col gap-2">
-          <textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&& !e.shiftKey){e.preventDefault(); send();}}} placeholder="Ask BaseCamp or delegate a task..." rows={2} className="w-full resize-none outline-none text-sm px-2"></textarea>
-          <div className="flex justify-end"><button onClick={send} disabled={busy} className="bg-primary-container text-white px-4 py-1.5 rounded text-sm flex items-center gap-1">Send <span className="material-symbols-outlined text-[14px]">arrow_upward</span></button></div>
+
+  return (
+    <div className="flex flex-col w-full">
+      <div className="flex items-center justify-between pb-space-lg mb-space-md">
+        <div className="flex items-center gap-space-md">
+          <div className="flex items-center gap-space-xs">
+            <span className="font-label-kicker text-label-kicker uppercase text-foreground-muted">Workspace</span>
+            <span className="text-foreground-muted font-body-sm">/</span>
+            <span className="font-headline-sm text-headline-sm text-secondary">Agent</span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-tabular-counter text-tabular-counter shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
+            Active Dispatch
+          </span>
         </div>
-        <span className="text-[11px] text-foreground-muted">Press Enter to send</span>
+        <div className="flex items-center bg-surface-container px-3 py-1 rounded shadow-sm">
+          <span className="material-symbols-outlined text-[16px] text-secondary mr-2">memory</span>
+          <span className="font-label-md text-label-md text-secondary">Gemini 2.5 Flash</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-12 gap-gutter items-start">
+        {/* Left: Recent Dialogues */}
+        <div className="col-span-12 lg:col-span-3 flex flex-col gap-space-md">
+          <button
+            type="button"
+            onClick={() => setMsgs([{ role: "model", text: "Hi Julian — ask about calendar, notes, or finance. I can call tools." }])}
+            className="w-full flex items-center justify-center gap-space-sm bg-primary-container text-surface-container-high py-2.5 px-space-md rounded shadow-sm hover:brightness-105 active:scale-[0.99] transition-all"
+          >
+            <span className="material-symbols-outlined text-[18px]">add</span>
+            <span className="font-label-lg text-label-lg tracking-tight">New Inquiry</span>
+          </button>
+          <div className="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col gap-space-sm">
+            <div className="flex items-center justify-between pb-space-xs">
+              <span className="font-label-kicker text-label-kicker uppercase text-foreground-muted">Recent Dialogues</span>
+              <span className="font-tabular-counter text-tabular-counter text-foreground-muted">{db.chatSessions.length}</span>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              {db.chatSessions.length === 0 ? (
+                <span className="font-body-sm text-body-sm text-foreground-muted p-2">No past dialogues yet.</span>
+              ) : (
+                db.chatSessions.map((s) => (
+                  <div key={s.id} className="p-2.5 rounded hover:bg-surface-container-low/60 text-secondary transition-colors cursor-pointer group">
+                    <span className="font-label-md text-label-md text-secondary group-hover:text-primary transition-colors truncate block">{s.title}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Thread */}
+        <div className="col-span-12 lg:col-span-9 flex flex-col bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
+          <div className="px-space-lg py-space-md bg-surface-container-low flex items-center justify-between shadow-xs">
+            <div className="flex items-center gap-space-sm">
+              <span className="w-2.5 h-2.5 rounded-full bg-secondary-container flex items-center justify-center">
+                <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
+              </span>
+              <div>
+                <h2 className="font-headline-sm text-headline-sm text-secondary leading-tight">Agent Session</h2>
+                <p className="font-body-sm text-body-sm text-foreground-muted">Tool-aware chat grounded in your courses, calendar &amp; finances</p>
+              </div>
+            </div>
+          </div>
+
+          <div ref={scrollRef} className="p-space-lg flex flex-col gap-space-lg overflow-y-auto max-h-[640px]">
+            {msgs.map((m, i) =>
+              m.role === "user" ? (
+                <div key={i} className="flex flex-col items-end gap-1.5 ml-12">
+                  <div className="bg-primary-container text-surface-container-high px-space-lg py-space-md rounded-2xl rounded-tr-xs shadow-sm max-w-2xl">
+                    <p className="font-body-md text-body-md leading-relaxed">{m.text}</p>
+                  </div>
+                </div>
+              ) : (
+                <div key={i} className="flex items-start gap-space-md max-w-3xl mr-12">
+                  <div className="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 shadow-sm mt-1">
+                    <span className="material-symbols-outlined text-[20px]">smart_toy</span>
+                  </div>
+                  <div className="flex flex-col gap-1.5 flex-1">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="font-label-md text-label-md text-secondary font-semibold">BaseCamp Intelligence</span>
+                    </div>
+                    <div className="bg-surface-container-lowest rounded-2xl rounded-tl-xs p-space-lg shadow-sm">
+                      <p className="font-body-md text-body-md text-on-surface leading-relaxed whitespace-pre-wrap">{m.text}</p>
+                    </div>
+                  </div>
+                </div>
+              )
+            )}
+            {busy && <span className="font-body-sm text-body-sm text-foreground-muted pl-12">Thinking…</span>}
+          </div>
+
+          <div className="p-space-lg bg-surface-container-low/70 flex flex-col gap-space-sm">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 text-nowrap">
+              <span className="font-label-kicker text-label-kicker uppercase text-foreground-muted shrink-0">Suggestions:</span>
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => send(s)}
+                  disabled={busy}
+                  className="px-3 py-1 rounded-full bg-surface-container-lowest text-secondary hover:text-primary font-body-sm text-[12px] shadow-xs hover:shadow transition-all disabled:opacity-60"
+                >
+                  “{s}”
+                </button>
+              ))}
+            </div>
+            <div className="relative bg-surface-container-lowest rounded-lg shadow-sm p-2 flex flex-col gap-2 focus-within:shadow-md transition-shadow">
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
+                className="w-full resize-none bg-transparent font-body-md text-body-md text-secondary placeholder:text-foreground-muted focus:outline-none px-space-sm"
+                placeholder="Ask BaseCamp or delegate a task..."
+                rows={2}
+              />
+              <div className="flex items-center justify-end px-space-sm pb-1">
+                <button
+                  type="button"
+                  onClick={() => send()}
+                  disabled={busy}
+                  className="flex items-center gap-1.5 bg-primary-container text-surface-container-high px-space-md py-1.5 rounded font-label-md text-label-md hover:brightness-105 active:scale-95 transition-all shadow-sm disabled:opacity-60"
+                >
+                  <span>{busy ? "Sending…" : "Send"}</span>
+                  <span className="material-symbols-outlined text-[16px]">send</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>;
+  );
 }

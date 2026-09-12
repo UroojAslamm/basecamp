@@ -68,7 +68,7 @@ export async function transcribeAudio(file: Blob, onProgress?: ProgressCb): Prom
 export function createMediaRecorder(
   onData: (blob: Blob) => void,
   onError?: (e: unknown) => void
-): { start: () => Promise<MediaRecorder>; stop: () => void } {
+): { start: () => Promise<MediaRecorder>; stop: () => void; pause: () => void; resume: () => void } {
   let rec: MediaRecorder | null = null;
   let chunks: BlobPart[] = [];
   return {
@@ -82,6 +82,8 @@ export function createMediaRecorder(
       rec.start(250);
       return rec;
     },
-    stop: () => rec?.state === "recording" && rec.stop(),
+    stop: () => rec?.state !== "inactive" && rec?.stop(),
+    pause: () => rec?.state === "recording" && rec.pause(),
+    resume: () => rec?.state === "paused" && rec.resume(),
   };
 }

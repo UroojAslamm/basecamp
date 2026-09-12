@@ -104,7 +104,7 @@ export default function NotFound() {
             </div>
 
             <p className="text-center font-tabular-counter text-tabular-counter text-foreground-muted mt-4">
-              Tip: looking for a lecture recording? The recording overlay (<span className="text-secondary font-medium">1f2ae...</span>) was intentionally excluded — head to <Link href="/study" className="text-primary hover:underline font-medium">Study</Link> instead.
+              Tip: looking to record a lecture? Head to <Link href="/study" className="text-primary hover:underline font-medium">Study</Link> and use the record entry point there.
             </p>
           </div>
         </main>
