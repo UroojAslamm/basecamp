@@ -71,26 +71,26 @@ const STATS = [
 
 const FIXES = [
   {
-    pain: "A test date said once in week 3, and buried on page 9 of the syllabus.",
-    fix: "The agent hears it in the lecture and files it on your calendar — with a reminder.",
+    pain: "Test dates buried in the syllabus.",
+    fix: "Heard in lecture, filed on your calendar.",
     tag: "Calendar",
     icon: "calendar_today",
   },
   {
-    pain: "Lecture notes typed half-right, in a different app for every course.",
-    fix: "Record once. Transcript, structured notes and practice questions, filed by course and date.",
+    pain: "Half-typed notes in a different app per course.",
+    fix: "Record once — notes and practice questions, filed.",
     tag: "Study",
     icon: "menu_book",
   },
   {
-    pain: "A budget spreadsheet nobody has opened since week two.",
-    fix: "“Spent $12 on lunch” is enough. Finance tracks it and shows where the stipend actually goes.",
+    pain: "A budget sheet nobody opens.",
+    fix: "“Spent $12 on lunch” — tracked.",
     tag: "Finance",
     icon: "pie_chart",
   },
   {
-    pain: "Re-explaining your context every time you open a different app.",
-    fix: "One conversation that already knows your courses, deadlines and spending.",
+    pain: "Re-explaining yourself in every app.",
+    fix: "One chat that already knows your semester.",
     tag: "Agent",
     icon: "hub",
   },
@@ -106,10 +106,10 @@ const TRY = [
 const CHAIN = ["A deadline slips through", "Marks lost, or a late fee", "Stress and lost sleep", "Grades start to slide", "Dropping out becomes an option"];
 
 const INCLUSIVE = [
-  { icon: "mic", title: "Voice-first", body: "Record instead of type — for students who struggle with note-taking speed, dexterity or vision." },
-  { icon: "chat", title: "Plain language", body: "No forms or menus to learn. Ask the way you’d ask a friend." },
-  { icon: "motion_photos_off", title: "Calm motion", body: "Every animation respects reduced-motion settings and none carries meaning on its own." },
-  { icon: "keyboard", title: "Keyboard & screen reader", body: "Skip link, visible focus, labelled landmarks and text alternatives on every diagram." },
+  { icon: "mic", title: "Voice-first", body: "Record instead of type." },
+  { icon: "chat", title: "Plain language", body: "No menus — just ask." },
+  { icon: "motion_photos_off", title: "Calm motion", body: "Respects reduced-motion settings." },
+  { icon: "keyboard", title: "Keyboard & screen reader", body: "Visible focus, labelled everything." },
 ];
 
 // Ruled grid behind "Why it matters"
@@ -507,7 +507,7 @@ export function ProblemSolution() {
                 This isn’t a hunch. It shows up in the data.
               </h2>
               <p className="col-span-4 max-w-[62ch] font-body-md text-body-md text-inverse-on-surface/75 md:col-span-8 lg:col-span-9 lg:col-start-4">
-                We started from published research on how people handle money stress and constant switching, then mapped a typical student week across notes, calendar and budget to find where the seams were. Three numbers kept coming back.
+                Three numbers kept coming back.
               </p>
             </div>
 
@@ -652,7 +652,7 @@ export function ProblemSolution() {
                 A missed deadline isn’t a productivity problem. It’s a <span className="text-primary-container">student outcome.</span>
               </h2>
               <p className="ps-matters-fade max-w-[62ch] font-body-lg text-body-lg text-on-surface-variant">
-                Disorganization and money stress don’t stay inside one app. They follow a student into grades, sleep and whether they stay enrolled at all. Small slips compound:
+                Small slips compound:
               </p>
             </div>
 
@@ -670,7 +670,7 @@ export function ProblemSolution() {
             </ol>
 
             <p className="ps-matters-fade max-w-[62ch] font-body-lg text-body-lg text-on-surface-variant">
-              BaseCamp breaks the chain at the first link. When deadlines, notes and money live in one grounded, always-available conversation, the time and attention go back to the coursework — not the overhead of managing it.
+              BaseCamp breaks the chain at the first link — so attention goes back to coursework.
             </p>
 
             <div className="flex flex-col gap-space-lg">

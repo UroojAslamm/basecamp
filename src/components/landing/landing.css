@@ -57,7 +57,44 @@
   animation: lp-counter-orbit 60s linear infinite;
 }
 
+/* Island tour cards: bottom sheet on small screens, side column beside the island on desktop. */
+.lp-card-wrap {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .lp-card-wrap {
+    top: 4rem;
+    bottom: 0;
+    width: 27rem;
+    display: flex;
+    align-items: center;
+  }
+  .lp-card-wrap[data-side="right"] {
+    left: auto;
+    right: max(2.5rem, calc((100vw - 1280px) / 2 + 2.5rem));
+  }
+  .lp-card-wrap[data-side="left"] {
+    right: auto;
+    left: max(2.5rem, calc((100vw - 1280px) / 2 + 2.5rem));
+  }
+}
+
+/* Anchor ping where a leader line leaves the island */
+@keyframes lp-ping {
+  0% { transform: scale(0.45); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.lp-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lp-ping 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lp-ping,
   .lp-cue,
   .lp-wave > span,
   .lp-orbit,

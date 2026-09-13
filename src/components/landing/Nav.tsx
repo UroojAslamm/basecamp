@@ -8,9 +8,10 @@ import { Magnetic } from "./Magnetic";
 import { btnPrimary, btnSm } from "./ui";
 
 const LINKS = [
-  { label: "Features", target: "#features" },
-  { label: "How it works", target: "#how" },
-  { label: "Built on", target: "#built-on" },
+  { label: "Learn", target: "#learn" },
+  { label: "Plan", target: "#plan" },
+  { label: "Spend", target: "#spend" },
+  { label: "Ask", target: "#ask" },
 ];
 
 export function Nav() {

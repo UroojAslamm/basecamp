@@ -12,9 +12,10 @@ const PRODUCT = [
 ];
 
 const PAGE = [
-  { label: "Features", target: "#features" },
-  { label: "How it works", target: "#how" },
-  { label: "Built on", target: "#built-on" },
+  { label: "Library · Learn", target: "#learn" },
+  { label: "Clock tower · Plan", target: "#plan" },
+  { label: "Vault · Spend", target: "#spend" },
+  { label: "Campfire · Ask", target: "#ask" },
 ];
 
 const COMPANY = [{ label: "Problem & Solution", href: "/problem-solution" }];
@@ -28,7 +29,7 @@ export function Footer() {
         <div className="col-span-4 flex flex-col gap-space-md lg:col-span-6">
           <span className="font-headline-sm text-headline-sm tracking-tight text-secondary">BaseCamp</span>
           <p className="max-w-[36ch] font-body-sm text-body-sm text-foreground-muted">
-            An AI student assistant. One conversation, routed to the specialists that keep a semester on track.
+            An AI student assistant. One island, four areas, one conversation that keeps a semester on track.
           </p>
         </div>
 
@@ -41,8 +42,8 @@ export function Footer() {
           ))}
         </nav>
 
-        <nav aria-label="On this page" className="col-span-2 flex flex-col gap-space-sm lg:col-span-3">
-          <span className={`pb-space-xs text-foreground-muted ${kicker}`}>On this page</span>
+        <nav aria-label="The island" className="col-span-2 flex flex-col gap-space-sm lg:col-span-3">
+          <span className={`pb-space-xs text-foreground-muted ${kicker}`}>The island</span>
           {PAGE.map((l) => (
             <a
               key={l.target}

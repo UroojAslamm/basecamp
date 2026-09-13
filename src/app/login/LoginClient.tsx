@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { mockLogin } from "@/lib/auth";
-import { AgentScene } from "@/components/basecamp/three/AgentScene";
+import { IslandScene } from "@/components/basecamp/three/IslandScene";
 import "@/components/landing/landing.css";
 import { btnLg, btnPrimary, btnSecondary, kicker } from "@/components/landing/ui";
 
@@ -42,7 +42,7 @@ export default function LoginClient({ initialMode }: { initialMode: Mode }) {
         <Link href="/" className="font-headline-sm text-headline-sm tracking-tight text-secondary">
           BaseCamp
         </Link>
-        <AgentScene className="-mx-container-padding-desktop h-[min(58vh,520px)]" />
+        <IslandScene className="-mx-container-padding-desktop h-[min(58vh,520px)]" />
         <div className="flex flex-col gap-space-md">
           <p className="max-w-[24ch] font-headline-md text-headline-md text-secondary">
             One agent in front of your notes, deadlines and budget.

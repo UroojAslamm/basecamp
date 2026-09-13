@@ -16,7 +16,7 @@ import { useShell } from "@/components/basecamp/shell/ShellProvider";
 import { useRecorder } from "@/components/basecamp/recorder/RecorderProvider";
 import { useToast } from "@/components/basecamp/Toast";
 
-import { AgentScene } from "@/components/basecamp/three/AgentScene";
+import { IslandScene } from "@/components/basecamp/three/IslandScene";
 
 type Spec = "study" | "finance" | "calendar" | "planner";
 const SUGGESTIONS: Record<Spec, string[]> = {
@@ -459,7 +459,7 @@ export default function AgentClient({ initialSession, initialPrompt }: { initial
             {messages.length === 0 && !pending ? (
               <motion.div variants={stagger.container} initial="hidden" animate="show" className="flex flex-col items-center gap-5 py-2 sm:py-6 max-w-3xl w-full mx-auto">
                 <motion.div variants={stagger.item} className="w-full h-56 sm:h-80 -mb-6 -mt-4">
-                  <AgentScene className="w-full h-full" progress={converge} density={0.4} />
+                  <IslandScene className="w-full h-full" routing={converge} />
                 </motion.div>
                 <motion.div variants={stagger.item} className="text-center">
                   <h2 className="font-headline-md text-[26px] sm:text-headline-md text-secondary">{greeting()}, {db.user.name.split(" ")[0]}.</h2>
