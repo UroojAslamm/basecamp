@@ -458,8 +458,8 @@ export function ProblemSolution() {
                 <span className="lp-tnum text-primary-container">01</span> The problem
               </h2>
               <p className="ps-problem-text col-span-4 max-w-[34ch] font-headline-lg text-headline-lg-mobile text-secondary md:col-span-8 lg:col-span-9 lg:text-headline-lg">
-                Nothing a student uses talks to anything else. Deadlines hide in PDFs, notes scatter across apps, money lives in a sheet nobody opens.{" "}
-                <span className="text-primary-container">So the student becomes the glue — and glue fails under pressure.</span>
+                A student’s tools don’t talk to each other. Deadlines hide in PDFs, notes are scattered across apps, and money sits in a spreadsheet nobody opens.{" "}
+                <span className="text-primary-container">So students hold it all together in their heads — and that’s the first thing to break under pressure.</span>
               </p>
             </div>
 
