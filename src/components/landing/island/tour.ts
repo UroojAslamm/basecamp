@@ -99,7 +99,7 @@ export function cameraKeys(desktop: boolean) {
   return {
     intro: { ...INTRO, ox: 0, oy: 0.2 },
     stops: STOPS.map((s) => ({ ...s.cam, ox: 0, oy: -0.19 })),
-    outro: { ...OUTRO, ox: 0, oy: 0.24 },
+    outro: { ...OUTRO, ox: 0, oy: 0.3 },
   };
 }
 

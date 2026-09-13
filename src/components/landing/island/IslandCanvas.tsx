@@ -9,7 +9,7 @@
  * space for the DOM leader lines.
  */
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
@@ -18,8 +18,13 @@ import { tourState, STILL_KEY, SPIN_KEY, type CamKey, type Projected } from "./t
 
 const FOV = 32;
 
-function Rig({ still, spin }: { still: boolean; spin: boolean }) {
+function Rig({ still, spin, slotKey }: { still: boolean; spin: boolean; slotKey: string }) {
   const fixed = still ? STILL_KEY : spin ? SPIN_KEY : null;
+  // Moving to another page: jump straight to that page's framing instead of flying there.
+  const snap = useRef(true);
+  useEffect(() => {
+    snap.current = true;
+  }, [slotKey, still, spin]);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const cur = useRef<CamKey>({ ...(fixed ?? tourState.cam) });
@@ -39,7 +44,8 @@ function Rig({ still, spin }: { still: boolean; spin: boolean }) {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 1 / 20);
     const c = cur.current;
-    const k = still ? 1 : 1 - Math.exp(-dt * 4.2);
+    const k = still || snap.current ? 1 : 1 - Math.exp(-dt * 4.2);
+    snap.current = false;
     const goal = fixed ?? tourState.cam;
     for (const key of Object.keys(goal) as (keyof CamKey)[]) c[key] += (goal[key] - c[key]) * k;
 
@@ -74,6 +80,45 @@ function Rig({ still, spin }: { still: boolean; spin: boolean }) {
     cb(pts);
   });
 
+  return null;
+}
+
+/**
+ * Compile every shader program off the render path (KHR_parallel_shader_compile where available)
+ * before the first frame. The frameloop stays at "never" until this resolves, so the page never
+ * stalls on a synchronous program link, then the island fades in fully built.
+ */
+function Warmup({ onWarm }: { onWarm: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    let cancelled = false;
+    // Let the commit that mounted the island settle before compiling.
+    const id = requestAnimationFrame(() => {
+      gl.compileAsync(scene, camera)
+        .catch(() => undefined)
+        .then(() => !cancelled && onWarm());
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(id);
+    };
+  }, [gl, scene, camera, onWarm]);
+  return null;
+}
+
+/** Fires `onReady` after the first real frame has been drawn. */
+function FirstFrame({ onReady, slotKey }: { onReady?: () => void; slotKey: string }) {
+  const done = useRef(false);
+  const invalidate = useThree((s) => s.invalidate);
+  // "demand" mode (reduced motion) needs an explicit render once warm and after every move.
+  useEffect(() => invalidate(), [invalidate, slotKey]);
+  useFrame(() => {
+    if (done.current) return;
+    done.current = true;
+    requestAnimationFrame(() => onReady?.());
+  });
   return null;
 }
 
@@ -121,17 +166,21 @@ export type IslandCanvasProps = {
   spin?: boolean;
   /** 0..1 — lights the agent routing threads (e.g. while the user types). Defaults to the tour's value. */
   routing?: RefObject<number>;
+  /** Identity of the page slot currently holding the canvas; changes when the island moves. */
+  slotKey?: string;
   onReady?: () => void;
 };
 
-export default function IslandCanvas({ active, lite, still = false, spin = false, routing, onReady }: IslandCanvasProps) {
+export default function IslandCanvas({ active, lite, still = false, spin = false, routing, slotKey = "", onReady }: IslandCanvasProps) {
   const [maxDpr, setMaxDpr] = useState(lite ? 1.5 : 1.75);
+  const [warm, setWarm] = useState(false);
+  const onWarm = useCallback(() => setWarm(true), []);
   const shadows = !lite;
 
   return (
     <Canvas
       dpr={[1, maxDpr]}
-      frameloop={still ? "demand" : active ? "always" : "never"}
+      frameloop={!warm ? "never" : still ? "demand" : active ? "always" : "never"}
       shadows={shadows ? "percentage" : false}
       camera={{ fov: FOV, near: 0.5, far: 140, position: [0, 8, 20] }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance", stencil: false }}
@@ -140,7 +189,6 @@ export default function IslandCanvas({ active, lite, still = false, spin = false
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = 1.02;
         scene.fog = new THREE.Fog("#fbf1e6", 48, 120);
-        requestAnimationFrame(() => onReady?.());
       }}
       style={{ pointerEvents: "none" }}
       aria-hidden
@@ -153,7 +201,8 @@ export default function IslandCanvas({ active, lite, still = false, spin = false
       />
       <Lights shadows={shadows} lite={lite} />
       <IslandModel lite={lite} shadows={shadows} still={still} spin={spin} routing={routing} />
-      <Rig still={still} spin={spin} />
+      <Rig still={still} spin={spin} slotKey={slotKey} />
+      {warm ? <FirstFrame onReady={onReady} slotKey={slotKey} /> : <Warmup onWarm={onWarm} />}
     </Canvas>
   );
 }

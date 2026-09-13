@@ -1052,7 +1052,9 @@ export function IslandModel({ lite, shadows, still, spin = false, routing }: { l
     const e = 1 - Math.pow(1 - reveal.current, 3);
     const bob = still ? 0 : Math.sin(clock.elapsedTime * 0.5) * 0.08;
     g.position.y = (1 - e) * -1.6 + bob;
+    // Turn slowly in-app; snap back to the tour's orientation (leader-line anchors assume it).
     if (spin) turn.current += dt * 0.12;
+    else turn.current = 0;
     g.rotation.y = (1 - e) * -0.45 + turn.current;
     g.scale.setScalar(0.9 + 0.1 * e);
   });

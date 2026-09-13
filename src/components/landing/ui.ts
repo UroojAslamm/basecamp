@@ -11,6 +11,9 @@ export const btnPrimary = `${BTN_BASE} bg-primary-container text-surface-contain
 
 export const btnSecondary = `${BTN_BASE} border border-border text-secondary bg-transparent hover:bg-surface-container-low hover:border-outline hover:-translate-y-px`;
 
+/** Outline button with an opaque ground — for use over the 3D island, where a transparent one gets lost. */
+export const btnSecondarySolid = `${BTN_BASE} border border-border text-secondary bg-surface-container-lowest shadow-sm hover:bg-surface-container-low hover:border-outline hover:-translate-y-px`;
+
 export const card = "rounded-[2px] border border-border bg-surface-container-lowest";
 
 /** Hover lift for cards: lives on an inner element so it never fights GSAP's transforms on the outer one. */

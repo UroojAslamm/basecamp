@@ -1,13 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { IslandSlot } from "./IslandHost";
 import { btnLg, btnPrimary, btnSecondary, kicker } from "../ui";
 import { TourCardBody } from "./TourCard";
 import { STOPS } from "./tour";
-
-const IslandCanvas = dynamic(() => import("./IslandCanvas"), { ssr: false, loading: () => null });
 
 /**
  * Reduced-motion / no-WebGL version of the tour: same content, normal document flow.
@@ -40,7 +38,7 @@ export function StaticTour({ webgl }: { webgl: boolean }) {
           </div>
           <div className="relative col-span-4 aspect-[16/10] md:col-span-8 lg:col-span-7">
             {webgl ? (
-              <IslandCanvas active lite still />
+              <IslandSlot mode="still" className="absolute inset-0" />
             ) : (
               <Image
                 src="/landing/island-poster.png"

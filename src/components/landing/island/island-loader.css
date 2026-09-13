@@ -1,0 +1,22 @@
+/* Island loading placeholder — imported by IslandLoader, used on the landing, Agent and Login pages. */
+@keyframes lp-loader-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.lp-loader-bar {
+  animation: lp-loader-bar 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes lp-island-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.lp-island-loader {
+  animation: lp-island-float 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-loader-bar,
+  .lp-island-loader {
+    animation: none;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 const noopSubscribe = () => () => {};
 
@@ -36,4 +36,25 @@ export function useWebGL() {
 
 export function useHydrated() {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
+/**
+ * `true` once the browser is idle after first paint. Heavy WebGL mounts wait for this so
+ * text, buttons and entrance animations become interactive before three.js parses and compiles.
+ */
+export function useIdle(minDelay = 0, timeout = 1500) {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    let id = 0;
+    // Wait out `minDelay` (e.g. an entrance animation), then for the first idle slot.
+    const t = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") id = window.requestIdleCallback(() => setIdle(true), { timeout });
+      else setIdle(true);
+    }, minDelay);
+    return () => {
+      window.clearTimeout(t);
+      if (id) window.cancelIdleCallback(id);
+    };
+  }, [minDelay, timeout]);
+  return idle;
 }

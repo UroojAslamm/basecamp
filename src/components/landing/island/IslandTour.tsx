@@ -1,14 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { gsap, SplitText, useGSAP, MQ, EASE, scrollToTarget } from "../motion";
 import { useHydrated, useMediaQuery, useWebGL } from "../useMedia";
 import { Magnetic } from "../Magnetic";
-import { btnLg, btnPrimary, btnSecondary, kicker } from "../ui";
+import { btnLg, btnPrimary, btnSecondarySolid, kicker } from "../ui";
 import { TourCardBody } from "./TourCard";
 import { StaticTour } from "./StaticTour";
+import { IslandSlot } from "./IslandHost";
 import {
   STOPS,
   TIMES,
@@ -24,10 +24,6 @@ import {
   type Projected,
 } from "./tour";
 
-// three / R3F / drei live only in this chunk.
-const IslandCanvas = dynamic(() => import("./IslandCanvas"), { ssr: false, loading: () => null });
-
-const Q_LITE = "(max-width: 1023px), (pointer: coarse)";
 
 export function IslandTour() {
   const hydrated = useHydrated();
@@ -49,9 +45,6 @@ function ImmersiveTour() {
   const stage = useRef<HTMLDivElement>(null);
   const setChapter = useRef<((n: number) => void) | null>(null);
   const [inView, setInView] = useState(true);
-  const [ready, setReady] = useState(false);
-  const lite = useMediaQuery(Q_LITE);
-  const hydrated = useHydrated();
 
   // Pause WebGL once the tour has scrolled away (footer).
   useEffect(() => {
@@ -111,7 +104,8 @@ function ImmersiveTour() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia(root);
-      mm.add({ desktop: MQ.desktop }, (ctx) => {
+      // gsap.matchMedia only runs when a condition matches, so give mobile its own query.
+      mm.add({ desktop: MQ.desktop, mobile: "(max-width: 1023.98px)" }, (ctx) => {
         const { desktop } = ctx.conditions as { desktop: boolean };
         const q = gsap.utils.selector(root);
         const keys = cameraKeys(desktop);
@@ -203,16 +197,8 @@ function ImmersiveTour() {
       ))}
 
       <div ref={stage} className="sticky top-0 h-[100svh] overflow-hidden bg-[radial-gradient(ellipse_at_62%_46%,#fff8f3_0%,#fbecd9_58%,#f5e6d3_100%)]">
-        {hydrated && (
-          <div className={`absolute inset-0 transition-opacity duration-[1400ms] ease-out ${ready ? "opacity-100" : "opacity-0"}`} aria-hidden>
-            <IslandCanvas active={inView} lite={lite} onReady={() => setReady(true)} />
-          </div>
-        )}
-        {!ready && (
-          <p aria-hidden className={`absolute bottom-[22%] right-[18%] hidden animate-pulse text-foreground-muted lg:block ${kicker}`}>
-            Raising the island…
-          </p>
-        )}
+        {/* Shared island canvas lands here. Loader sits where the island will appear: right of the copy on desktop, below it on mobile. */}
+        <IslandSlot mode="tour" active={inView} minDelay={1600} className="absolute inset-0" loaderClassName="pt-[42svh] lg:pl-[40%] lg:pt-0" />
 
         <LeaderLines />
 
@@ -247,7 +233,7 @@ function Hero() {
             <span className="h-px w-8 bg-primary-container" aria-hidden />
             AI student assistant · One island
           </p>
-          <h1 className="lp-hero-reveal font-display text-display-mobile text-secondary lg:text-display">
+          <h1 className="lp-hero-reveal font-display text-display-mobile text-secondary lg:text-display [@media(max-height:720px)]:text-headline-lg">
             Everything starts at <span className="text-primary-container">BaseCamp.</span>
           </h1>
           <p className="lp-hero-reveal lp-hero-fade max-w-[48ch] font-body-md text-body-md text-on-surface-variant lg:font-body-lg lg:text-body-lg">
@@ -262,7 +248,7 @@ function Hero() {
                 </span>
               </Link>
             </Magnetic>
-            <button type="button" onClick={() => scrollToTarget("#learn")} className={`${btnSecondary} ${btnLg}`}>
+            <button type="button" onClick={() => scrollToTarget("#learn")} className={`${btnSecondarySolid} ${btnLg}`}>
               Tour the island
             </button>
           </div>
@@ -305,10 +291,12 @@ function LeaderLines() {
 
 function Cta() {
   return (
-    <div className="lp-tour-cta invisible absolute inset-x-0 top-0 flex justify-center px-container-padding-mobile pt-24 lg:pt-[13svh]">
-      <div className="flex max-w-[40rem] flex-col items-center gap-space-md text-center lg:gap-space-lg">
+    <div className="lp-tour-cta invisible absolute inset-0 flex justify-center px-container-padding-mobile pt-24 lg:pt-[13svh] [@media(max-height:720px)]:pt-20">
+      {/* Parchment wash behind the copy so the island never competes with the buttons. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[72%] bg-gradient-to-b from-background via-background/90 to-transparent lg:h-[62%] lg:via-background/70" />
+      <div className="relative flex max-w-[40rem] flex-col items-center gap-space-md text-center lg:gap-space-lg [@media(max-height:720px)]:gap-space-sm">
         <p className={`lp-cta-item text-foreground-muted ${kicker}`}>Ready when you are</p>
-        <h2 id="get-started-heading" className="lp-cta-item font-display text-display-mobile text-secondary lg:text-display">
+        <h2 id="get-started-heading" className="lp-cta-item font-display text-display-mobile text-secondary lg:text-display [@media(max-height:720px)]:text-headline-lg">
           Set up your island <span className="text-primary-container">in a minute.</span>
         </h2>
         <p className="lp-cta-item max-w-[44ch] font-body-md text-body-md text-on-surface-variant lg:font-body-lg lg:text-body-lg">
@@ -323,7 +311,7 @@ function Cta() {
               </span>
             </Link>
           </Magnetic>
-          <Link href="/login" className={`${btnSecondary} ${btnLg} bg-background/70`}>
+          <Link href="/login" className={`${btnSecondarySolid} ${btnLg}`}>
             Log in
           </Link>
         </div>
