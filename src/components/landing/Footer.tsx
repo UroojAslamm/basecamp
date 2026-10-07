@@ -65,7 +65,7 @@ export function Footer() {
         </nav>
 
         <div className="col-span-4 flex flex-col gap-space-sm border-t border-border pt-space-lg sm:flex-row sm:items-center sm:justify-between md:col-span-8 lg:col-span-12">
-          <span className="lp-tnum font-tabular-counter text-tabular-counter text-foreground-muted">© 2026 BaseCamp · Built for the Designathon</span>
+          <span className="lp-tnum font-tabular-counter text-tabular-counter text-foreground-muted">© 2026 BaseCamp · Demo version</span>
           <span className="font-tabular-counter text-tabular-counter text-foreground-muted">Powered by Google Gemini</span>
         </div>
       </div>

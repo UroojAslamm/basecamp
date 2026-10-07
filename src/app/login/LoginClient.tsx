@@ -24,7 +24,7 @@ export default function LoginClient({ initialMode }: { initialMode: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [entering, setEntering] = useState(false);
 
-  // Designathon build: there is no real auth — every path simply grants access.
+  // Demo: there is no real auth — every path simply grants access.
   const enter = (e?: FormEvent) => {
     e?.preventDefault();
     if (entering) return;
@@ -105,11 +105,11 @@ export default function LoginClient({ initialMode }: { initialMode: Mode }) {
             <p className="font-body-md text-body-md text-on-surface-variant">{copy.sub}</p>
           </div>
 
-          {/* Designathon fast lane */}
+          {/* Quick access */}
           <div className="flex flex-col gap-space-md rounded-[2px] border border-border bg-surface-container-low p-space-lg">
             <div className="flex items-center gap-space-sm">
               <span className="material-symbols-outlined text-[18px] text-primary-container">bolt</span>
-              <span className={`text-secondary ${kicker}`}>Designathon access</span>
+              <span className={`text-secondary ${kicker}`}>Demo access</span>
             </div>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
               Accounts aren’t wired up for the demo. Skip the form and go straight in as Julian Vance.
