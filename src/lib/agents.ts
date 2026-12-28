@@ -87,6 +87,11 @@ export async function runTurn(history: ChatMessage[], text: string, emit: (e: Tu
       return await runLLM(history, text, emit, exec, steps, attachments, forceAgent);
     } catch (e) {
       console.warn("LLM turn failed — falling back to local engine", e);
+      // The model already changed data before failing: rerunning locally would apply the change twice.
+      if (steps.some((s) => s.ok && !/^(get|list|search|next|find)/.test(s.tool))) {
+        const agent = forceAgent && forceAgent !== "router" ? forceAgent : routeLocal(text).agent;
+        return { agent, reply: steps.map((s) => s.summary).join("\n\n"), steps, attachments, live: true, notice: `Action completed, but ${modelLabel()} failed before replying: ${(e as Error).message.slice(0, 120)}` };
+      }
       const r = await runLocalTurn(text, emit, exec, forceAgent);
       return { ...r, steps, attachments, notice: `Answered locally — ${modelLabel()} error: ${(e as Error).message.slice(0, 120)}` };
     }

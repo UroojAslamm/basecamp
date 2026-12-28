@@ -76,6 +76,7 @@ cp .env.example .env.local
 - **One browser only.** Data lives in the browser's local storage. There is no backend, database or sync between devices.
 - **Audio needs a transcription source.** Uploaded audio needs an AssemblyAI key. Recording can also use live captions in browsers that support speech recognition. If neither produces text, the app files a canned lecture labelled "Demo transcript", which is not your audio.
 - **The local engine is limited.** It handles one request per message, so "log $20 for books and add dentist tomorrow" only does the first part. It can also misread a sentence containing two deadlines. If your notes don't cover a quiz topic, it may quiz you on a different lecture.
+- **The model can be unavailable.** Google sometimes returns "high demand" errors, and replies can be slow. The local engine then answers instead. On 28 December 2026 the Gemini 2.5 Flash and 2.5 Pro options returned "no longer available to new users" for our key.
 - **Google Calendar sync is not built.** The button shows a "coming soon" message.
 
 ## Project structure
