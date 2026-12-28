@@ -1,0 +1,120 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://basecamp.uroojaslam.me
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - name: Build
+        run: npm run build
+        env:
+          BASECAMP_STANDALONE: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      # NEXT_PUBLIC_ values end up in public JavaScript, so a key must never reach a build.
+      - name: Check that no API key is in the browser bundle
+        run: |
+          if grep -rlE 'AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{30,}|"[0-9a-f]{32}"' .next/static; then
+            echo "::error::A value that looks like an API key is in the files above."
+            exit 1
+          fi
+
+      - name: Package
+        run: |
+          # Image optimization is off in this build, so its CPU-specific libraries are not needed.
+          rm -rf .next/standalone/node_modules/@img .next/standalone/node_modules/sharp
+          if find .next/standalone -name '*.node' | grep .; then
+            echo "::error::The files above are CPU-specific and may not run on the VM."
+            exit 1
+          fi
+          cp -r public .next/standalone/
+          cp -r .next/static .next/standalone/.next/
+          echo "$GITHUB_SHA" > .next/standalone/public/release.txt
+          tar -czf basecamp.tar.gz -C .next/standalone .
+
+      - name: Start the packaged app and check it
+        run: |
+          mkdir "$RUNNER_TEMP/app"
+          tar -xzf basecamp.tar.gz -C "$RUNNER_TEMP/app"
+          PORT=3100 HOSTNAME=127.0.0.1 node "$RUNNER_TEMP/app/server.js" &
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:3100/
+          for page in agent study finance calendar record login problem-solution; do
+            curl -fsS -o /dev/null -w "/$page %{http_code}\n" "http://127.0.0.1:3100/$page"
+          done
+          kill %1
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: basecamp
+          path: basecamp.tar.gz
+          retention-days: 3
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: basecamp
+
+      - name: Send the release to the VM
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          for name in DEPLOY_HOST DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is missing. See deploy/README.md."
+              exit 1
+            fi
+          done
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/deploy_known_hosts
+          ssh -i ~/.ssh/deploy_key \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=basecamp-vm \
+            -o UserKnownHostsFile="$HOME/.ssh/deploy_known_hosts" \
+            "basecamp-deploy@$DEPLOY_HOST" "$GITHUB_SHA" < basecamp.tar.gz
+
+      - name: Check that the public site serves this commit
+        run: |
+          for _ in $(seq 1 12); do
+            live=$(curl -fsS --max-time 10 "$SITE_URL/release.txt" || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              echo "$SITE_URL now serves $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The VM runs the new release, but $SITE_URL does not serve it. Check DNS, ports 80 and 443, and the web server."
+          exit 1
