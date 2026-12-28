@@ -2,7 +2,7 @@
 
 BaseCamp is a student assistant that puts studying, money and a calendar behind one chat. You type a request in plain English, a router picks the right specialist, and the specialist acts on your notes, transactions or events.
 
-Live site: https://basecamp-beta-v1.vercel.app/
+Live site: https://basecamp.uroojaslam.me
 
 ## Who it is for
 
@@ -78,6 +78,10 @@ cp .env.example .env.local
 - **The local engine is limited.** It handles one request per message, so "log $20 for books and add dentist tomorrow" only does the first part. It can also misread a sentence containing two deadlines. If your notes don't cover a quiz topic, it may quiz you on a different lecture.
 - **The model can be unavailable.** Google sometimes returns "high demand" errors, and replies can be slow. The local engine then answers instead. On 28 December 2026 the Gemini 2.5 Flash and 2.5 Pro options returned "no longer available to new users" for our key.
 - **Google Calendar sync is not built.** The button shows a "coming soon" message.
+
+## Deployment
+
+Pushes to `main` are built, tested and deployed to the live site by GitHub Actions. See [deploy/README.md](deploy/README.md).
 
 ## Project structure
 
