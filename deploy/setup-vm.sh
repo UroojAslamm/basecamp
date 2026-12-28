@@ -4,12 +4,23 @@
 #   sudo bash setup-vm.sh                 set up, or update an earlier setup
 #   sudo bash setup-vm.sh --rotate-key    also replace the GitHub deploy key
 #
+# If a container owns ports 80 and 443, let that proxy serve the site:
+#   sudo PROXY=external BIND=172.17.0.1 bash setup-vm.sh
+# The app then listens on the Docker bridge address, and the script leaves the
+# web server alone. Add the site to the proxy yourself. Later runs remember both.
+#
 # It adds a Node.js copy, a receive script, a systemd service, a deploy user and one
 # site in your web server (Caddy or nginx). It does not touch other sites or services.
 set -euo pipefail
 
 DOMAIN="${DOMAIN:-basecamp.uroojaslam.me}"
+# Settings of an earlier run stay, unless given again.
+saved() { sed -n "s/^$1=//p" /etc/basecamp/deploy.conf 2>/dev/null || true; }
+PORT="${PORT:-$(saved PORT)}"
 PORT="${PORT:-3100}"
+BIND="${BIND:-$(saved BIND)}"
+BIND="${BIND:-127.0.0.1}"
+PROXY="${PROXY:-$(saved PROXY)}"
 NODE_LINE="latest-v24.x"
 ROOT=/srv/basecamp
 NODE_DIR=/opt/basecamp-node
@@ -34,10 +45,18 @@ done
 
 port_owner() { ss -ltnpH "sport = :$1" 2>/dev/null | grep -oE '\(\("[^"]+' | head -1 | cut -c4- || true; }
 
+case "$PROXY" in
+  "") [ "$BIND" = 127.0.0.1 ] || die "BIND is only for PROXY=external." ;;
+  external)
+    [[ "$BIND" =~ ^(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)[0-9.]+$ ]] || die "BIND must be a private address." ;;
+  *) die "PROXY can only be 'external'." ;;
+esac
+
 # Decide on the web server before changing anything.
 owner80=$(port_owner 80)
 owner443=$(port_owner 443)
 web=""
+[ "$PROXY" != external ] || { web=external; owner80=""; owner443=""; }
 for owner in "$owner80" "$owner443"; do
   case "$owner" in
     "") ;;
@@ -81,7 +100,7 @@ id "$DEPLOY_USER" >/dev/null 2>&1 || useradd --create-home --home-dir "$DEPLOY_H
 usermod -p '*' "$DEPLOY_USER" # no password login, key login stays possible
 install -d -m 755 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "$ROOT" "$ROOT/releases"
 install -d -m 755 -o root -g root /etc/basecamp
-printf 'PORT=%s\n' "$PORT" > /etc/basecamp/deploy.conf
+printf 'PORT=%s\nBIND=%s\nPROXY=%s\n' "$PORT" "$BIND" "$PROXY" > /etc/basecamp/deploy.conf
 chmod 644 /etc/basecamp/deploy.conf
 
 cat > /usr/local/bin/basecamp-receive <<'RECEIVE'
@@ -111,8 +130,8 @@ point_to() {
 }
 healthy() {
   for _ in $(seq 1 30); do
-    if [ "$(curl -fsS --max-time 3 "http://127.0.0.1:$PORT/release.txt" 2>/dev/null)" = "$1" ] &&
-      curl -fsS --max-time 5 -o /dev/null "http://127.0.0.1:$PORT/agent" 2>/dev/null; then
+    if [ "$(curl -fsS --max-time 3 "http://$BIND:$PORT/release.txt" 2>/dev/null)" = "$1" ] &&
+      curl -fsS --max-time 5 -o /dev/null "http://$BIND:$PORT/agent" 2>/dev/null; then
       return 0
     fi
     sleep 1
@@ -173,14 +192,16 @@ say "Creating the service"
 cat > /etc/systemd/system/basecamp.service <<UNIT
 [Unit]
 Description=BaseCamp web app
-After=network-online.target
+After=network-online.target docker.service
 Wants=network-online.target
 ConditionPathExists=$ROOT/current/server.js
+# A Docker bridge address may appear a little after boot, so keep trying.
+StartLimitIntervalSec=0
 
 [Service]
 DynamicUser=yes
 WorkingDirectory=$ROOT/current
-Environment=NODE_ENV=production PORT=$PORT HOSTNAME=127.0.0.1 NEXT_TELEMETRY_DISABLED=1
+Environment=NODE_ENV=production PORT=$PORT HOSTNAME=$BIND NEXT_TELEMETRY_DISABLED=1
 ExecStart=$NODE_DIR/bin/node server.js
 Restart=always
 RestartSec=2
@@ -218,8 +239,10 @@ if [ -z "$web" ]; then
   web=caddy
 fi
 
-say "Adding $DOMAIN to $web"
-if [ "$web" = caddy ]; then
+[ "$web" = external ] || say "Adding $DOMAIN to $web"
+if [ "$web" = external ]; then
+  say "Leaving the web server alone. Point your proxy at $BIND:$PORT for $DOMAIN."
+elif [ "$web" = caddy ]; then
   file=/etc/caddy/Caddyfile
   [ -f "$file" ] || die "Caddy does not use $file here. Add this site to its config: $DOMAIN { reverse_proxy 127.0.0.1:$PORT }"
   if grep -qF "$DOMAIN" "$file"; then
@@ -263,8 +286,21 @@ NGINX
 fi
 
 # ── Firewall on the VM (Oracle's own firewall is separate) ──────────────────
-say "Opening ports 80 and 443 on the VM"
-if systemctl is-active --quiet firewalld; then
+[ "$web" = external ] || say "Opening ports 80 and 443 on the VM"
+if [ "$web" = external ]; then
+  # Only containers on this machine may reach the app's port.
+  say "Letting containers reach $BIND:$PORT"
+  if command -v iptables >/dev/null && iptables -S INPUT | grep -qE 'REJECT|DROP'; then
+    rule="INPUT -s 172.16.0.0/12 -d $BIND/32 -p tcp -m tcp --dport $PORT -j ACCEPT"
+    # shellcheck disable=SC2086
+    iptables -C $rule 2>/dev/null || iptables -I $rule
+    rules=/etc/iptables/rules.v4
+    if [ -f "$rules" ] && ! grep -qF -- "-A $rule" "$rules"; then
+      [ -f "$rules.before-basecamp" ] || cp -p "$rules" "$rules.before-basecamp"
+      sed -i "0,/^-A INPUT .*-j \(REJECT\|DROP\)/s||-A $rule\n&|" "$rules"
+    fi
+  fi
+elif systemctl is-active --quiet firewalld; then
   firewall-cmd --permanent --add-service=http --add-service=https >/dev/null
   firewall-cmd --reload >/dev/null
 elif command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then

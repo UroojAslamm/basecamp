@@ -20,6 +20,10 @@ Pull requests only run step 1.
 
 Then open **Actions › Build and deploy › Run workflow**.
 
+## A proxy in a container
+
+If a container owns ports 80 and 443, run `sudo PROXY=external BIND=172.17.0.1 bash setup-vm.sh` and add the site to that proxy, pointing at `172.17.0.1:3100`. The app is not reachable from the internet on that port.
+
 ## Notes
 
 - The deploy key can only send a release. It cannot open a shell on the VM.
