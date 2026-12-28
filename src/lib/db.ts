@@ -353,11 +353,13 @@ export function searchNotes(query: string): Lecture[] {
   return getDB()
     .lectures.map((l) => {
       const hay = `${l.title} ${l.notes} ${l.transcript} ${(l.keyTerms ?? []).map((k) => k.term).join(" ")}`.toLowerCase();
-      const score = words.reduce((s, w) => s + (hay.includes(w) ? 1 + (l.title.toLowerCase().includes(w) ? 2 : 0) : 0), 0);
-      return { l, score };
+      // Match from the start of a word ("raft" must not hit "draft"); mentions break ties between lectures.
+      const mentions = words.map((w) => hay.match(new RegExp(`\\b${w}`, "g"))?.length ?? 0);
+      const score = words.reduce((s, w, i) => s + (mentions[i] ? 1 + (l.title.toLowerCase().includes(w) ? 2 : 0) : 0), 0);
+      return { l, score, mentions: mentions.reduce((s, n) => s + n, 0) };
     })
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => b.score - a.score || b.mentions - a.mentions)
     .map((x) => x.l);
 }
 

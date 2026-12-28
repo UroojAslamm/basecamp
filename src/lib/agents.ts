@@ -87,6 +87,11 @@ export async function runTurn(history: ChatMessage[], text: string, emit: (e: Tu
       return await runLLM(history, text, emit, exec, steps, attachments, forceAgent);
     } catch (e) {
       console.warn("LLM turn failed — falling back to local engine", e);
+      // The model already changed data before failing: rerunning locally would apply the change twice.
+      if (steps.some((s) => s.ok && !/^(get|list|search|next|find)/.test(s.tool))) {
+        const agent = forceAgent && forceAgent !== "router" ? forceAgent : routeLocal(text).agent;
+        return { agent, reply: steps.map((s) => s.summary).join("\n\n"), steps, attachments, live: true, notice: `Action completed, but ${modelLabel()} failed before replying: ${(e as Error).message.slice(0, 120)}` };
+      }
       const r = await runLocalTurn(text, emit, exec, forceAgent);
       return { ...r, steps, attachments, notice: `Answered locally — ${modelLabel()} error: ${(e as Error).message.slice(0, 120)}` };
     }
@@ -203,6 +208,7 @@ function stripCommand(text: string, extra: RegExp[] = []) {
     /\b\d{1,2}(:\d{2})?\s?(am|pm)(\s?(-|–|to)\s?\d{1,2}(:\d{2})?\s?(am|pm))?\b/gi,
     /\bfor\s+(\d+|an?|one|two|three)\s+(hours?|hrs?|minutes?|mins?)\b/gi,
     /\b(on|by)\s+the\s+\d{1,2}(st|nd|rd|th)\b|\bin\s+\w+\s+(days?|weeks?)\b|\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/gi,
+    /\b(on\s+|by\s+)?(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)\.?\s+\d{1,2}(st|nd|rd|th)?(,?\s+\d{4})?\b/gi,
     /\b(noon|midnight|morning|afternoon|evening)\b/gi,
     ...extra,
   ];
