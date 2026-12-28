@@ -203,6 +203,7 @@ function stripCommand(text: string, extra: RegExp[] = []) {
     /\b\d{1,2}(:\d{2})?\s?(am|pm)(\s?(-|–|to)\s?\d{1,2}(:\d{2})?\s?(am|pm))?\b/gi,
     /\bfor\s+(\d+|an?|one|two|three)\s+(hours?|hrs?|minutes?|mins?)\b/gi,
     /\b(on|by)\s+the\s+\d{1,2}(st|nd|rd|th)\b|\bin\s+\w+\s+(days?|weeks?)\b|\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/gi,
+    /\b(on\s+|by\s+)?(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)\.?\s+\d{1,2}(st|nd|rd|th)?(,?\s+\d{4})?\b/gi,
     /\b(noon|midnight|morning|afternoon|evening)\b/gi,
     ...extra,
   ];
