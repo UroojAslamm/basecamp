@@ -2,7 +2,9 @@
 
 BaseCamp is a student assistant that puts studying, money and a calendar behind one chat. You type a request in plain English, a router picks the right specialist, and the specialist acts on your notes, transactions or events.
 
-Live site: https://basecamp.uroojaslam.me
+**[Open the live app](https://basecamp.uroojaslam.me)** · **Top 10 of 100+ participants**, GDC RIT Dubai x +TWE Hackathon
+
+[![BaseCamp home: a 3D island with a library, clock tower, vault and campfire](docs/images/home.jpg)](https://basecamp.uroojaslam.me)
 
 ## Who it is for
 
@@ -34,6 +36,10 @@ BaseCamp has two engines. Each chat reply is labelled with the one that produced
 The model also writes lecture notes and practice questions. The default model is Gemma 4 31B IT, served through the Gemini API. You can switch to a Gemini model under **Settings › AI & transcription**. The router and specialists are roles within one prompt, not separate models.
 
 **Without a key**, or if a model call fails, a local rule-based engine handles the request. It uses keyword scoring and text parsing, not a language model. When it steps in after a failed call, the chat shows a notice.
+
+## Team
+
+Built as a team. Urooj's work included the calendar (edit, delete, postpone and in-app alarms), the Study and Finance pages, the record-and-save flow and the header menus.
 
 ## Setup
 
